@@ -69,7 +69,7 @@ In order to interact with OpenShift via the command line you will need to log in
 
 7. You can verify the little token-visualizer application is running and behaving as expected by navigating to its URL.  
    
-   The token visualizer lives at this URL: [https://token-visualizer-<USER_NAME>-toolings.<CLUSTER_DOMAIN>/](`https://token-visualizer-<USER_NAME>-toolings.<CLUSTER_DOMAIN>/`)
+   The token visualizer lives at this URL: [https://token-visualizer-<USER_NAME>-toolings.<CLUSTER_DOMAIN>/](https://token-visualizer-<USER_NAME>-toolings.<CLUSTER_DOMAIN>/)
   
       > 
       > Alternatively, you can get the same URL by running the following command in the terminal:
