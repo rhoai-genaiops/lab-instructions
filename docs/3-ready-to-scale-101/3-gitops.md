@@ -140,7 +140,7 @@ Gitea is a lightweight, self-hosted Git server that allows teams to manage repos
     git push
     ```
 
-5. This `appset-toolings.yaml` file refers to the `toolings` folder which contains all the definitions needed for tools to support automation, observability, security and more. For now, we’ll start small with only two applications. Within the `toolings` folder, you'll find two subfolders: one named `bootstrap`, which handles bootstrapping the cluster with necessary namespaces and permissions (`test` and `prod` to start), and another named `minio`, which defines our storage environment. This setup means that we’re storing both the storage and environment definitions in Git. As we’ve discussed, this is GitOps, so our desired state must be stored in ✨Git✨. 
+5. This `appset-toolings.yaml` file refers to the `toolings` folder which contains all the definitions needed for tools to support automation, observability, security and more. For now, we’ll start small with only two applications. Within the `toolings` folder, you'll find two subfolders: one named `bootstrap`, which handles bootstrapping the cluster with necessary namespaces and permissions (`test` and `prod` to start), and another named `s4`, which defines our storage environment (S4, a lightweight S3-compatible storage with a web UI). This setup means that we’re storing both the storage and environment definitions in Git. As we’ve discussed, this is GitOps, so our desired state must be stored in ✨Git✨. 
 
   All we need to do is create the ApplicationSet object, and then Argo CD will take care of the rest.
 

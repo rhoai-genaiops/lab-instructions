@@ -16,11 +16,11 @@ We are specifically looking to automate the top part, how new documents go into 
 
 ## Prepare the Storage Environment
 
-1. We are going to use the existing MinIO as our document storage, but we need one extra bucket for the documents. Let's update `genaiops-gitops/toolings/minio/config.yaml` as below:
+1. We are going to use the existing S4 as our document storage, but we need one extra bucket for the documents. Let's update `genaiops-gitops/toolings/s4/config.yaml` as below:
 
    ```yaml
    ---
-   chart_path: charts/minio
+   chart_path: charts/s4
    buckets:
      - name: pipeline
      - name: test-results
@@ -37,15 +37,15 @@ We are specifically looking to automate the top part, how new documents go into 
    git push
    ```
 
-3. We are going to ingest RDU's syllabus for different programs! Head to the RDU's website if you'd like to download a different syllabus or feel free to hold on to the one you had. We are going to upload it to `documents` bucket in MinIO.
+3. We are going to ingest RDU's syllabus for different programs! Head to the RDU's website if you'd like to download a different syllabus or feel free to hold on to the one you had. We are going to upload it to `documents` bucket in S4.
 
    [🌲 Redwood Digital University website](https://rdu-website-ai501.<CLUSTER_DOMAIN>)
 
-4. Go to your [MinIO instance](https://minio-ui-<USER_NAME>-toolings.<CLUSTER_DOMAIN>) and login with your credentials.
+4. Go to your [S4 instance](https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>) and login with your credentials.
 
-5. Under `Object Browser`, go to `documents` bucket and drop the PDF you downloaded. 
+5. Under `Storage Browser`, select the `documents` bucket and drop the PDF you downloaded (or use `Upload` to pick it from your computer). 
 
-   ![minio-upload-pdf.gif](./images/minio-upload-pdf.gif)
+   ![s4-upload-pdf.gif](./images/s4-upload-pdf.gif)
 
    ![trash-gif](https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExaG5ia3k0bWdiNWNiMDB4cWhid20yYWc2endsdm12aHZ2aHJmdnQwZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ytSUKYKGw054uqCHpP/giphy.gif)
 
@@ -73,8 +73,8 @@ Time to run yet another pipeline!
     <div class="highlight" style="background: #f7f7f7; overflow-x: auto; padding: 8px;">
     <pre><code class="language-python"> 
    arguments = {
-        "minio_secret_name": "documents", 
-        "minio_bucket_name": "documents",  
+        "s3_secret_name": "documents", 
+        "s3_bucket_name": "documents",  
         "embedding_model": "sentence-transformers/nomic-ai/nomic-embed-text-v1.5",
         "embedding_dimension": 768,
         "chunk_size_tokens": 512,
