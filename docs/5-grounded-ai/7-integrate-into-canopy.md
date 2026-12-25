@@ -72,7 +72,7 @@ PROD(`genaiops-gitops/canopy/prod/backend/config.yaml`)
 
 6. Open the Canopy UI (https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN> if you have closed it since last time), select the *Information Search* feature in the left menu and ask something like `what is the total credits in Biotechnology program in Redwood Digital University?`
 
-Replace "Biotechnology" in the prompt with the program syllabus you've uploaded to Minio. For example, if you uploaded the "Computer Science" syllabus only, update the prompt to say "Computer Science" instead of "Biotechnology."
+Replace "Biotechnology" in the prompt with the program syllabus you've uploaded to S4. For example, if you uploaded the "Computer Science" syllabus only, update the prompt to say "Computer Science" instead of "Biotechnology."
 
   ![ask-canopy.png](images/ask-canopy.png)
 

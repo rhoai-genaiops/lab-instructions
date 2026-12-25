@@ -10,7 +10,7 @@ Kubeflow pipelines are handy for data science/AI engineering tasks as it is Pyth
 
 ### Set up the environment for Kubeflow Pipelines
 
-As always we'll start in the experimentation environment and develop this automation there. But before we can use Kubeflow Pipelines, we need to install a Data Science Pipeline Server and MinIO as lightweight storage option to store pipeline artifacts in our Canopy environment. Yet again, we will use Helm charts for them.
+As always we'll start in the experimentation environment and develop this automation there. But before we can use Kubeflow Pipelines, we need to install a Data Science Pipeline Server and S4 as lightweight storage option to store pipeline artifacts in our Canopy environment. Yet again, we will use Helm charts for them.
 
 1. Select the project `<USER_NAME>-canopy`.
 
@@ -18,7 +18,7 @@ As always we'll start in the experimentation environment and develop this automa
 
     ![dspa-helm-1.png](./images/dspa-helm-1.png)
 
-3. Select `GenAIOps Helm Charts` from the repository lists and select `Minio`. 
+3. Select `GenAIOps Helm Charts` from the repository lists and select `S4`. 
 
     ![minio-helm.png](./images/minio-helm.png)
 

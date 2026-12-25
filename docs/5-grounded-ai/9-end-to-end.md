@@ -1,6 +1,6 @@
 ## Automate the Flow with Tekton
 
-1. Let's automate this whole flow when there is a new document uploaded to MinIO! For that we need to deploy a Tekton pipeline to handle triggering the KFP (Kubeflow Pipelines) as well as some surrounding ops tasks (very similar to what we did in Ready to Scale 201).
+1. Let's automate this whole flow when there is a new document uploaded to S4! For that we need to deploy a Tekton pipeline to handle triggering the KFP (Kubeflow Pipelines) as well as some surrounding ops tasks (very similar to what we did in Ready to Scale 201).
     In the end, the whole flow will look like this:
 
     ![doc-ingestion-tekton-flow.png](./images/doc-ingestion-tekton-flow.png)
@@ -32,46 +32,40 @@ Let's deploy the Tekton pipeline by creating a folder under `genaiops-gitops/too
     git push
     ```
 
-4. This pipeline will give you a webhook to add to MinIO so that when we upload a file, MinIO can trigger the Tekton pipeline.  
-Go to MinIO ([https://minio-ui-<USER_NAME>-toolings.<CLUSTER_DOMAIN>](https://minio-ui-<USER_NAME>-toolings.<CLUSTER_DOMAIN>)) > `Events` and click on `Add Event Destination` on the right top. Select `Webhook`:
+4. This pipeline will give you a webhook to add to S4 so that when we upload a file, S4 can trigger the Tekton pipeline.  
+Go to S4 ([https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>](https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>)) > `Storage` and click the bell icon 🔔 next to the `documents` bucket to open `Bucket Notifications`.
 
-    ![minio-webhook-1.png](./images/minio-webhook-1.png)
+    ![s4-webhook-1.png](./images/s4-webhook-1.png)
 
-5. Fill out the form with these two information:
+5. Click `Add Notification` and fill out the form:
 
-    **Identifier:** `doc-ingestion-webhook`
+    **Endpoint URL:** `http://el-canopy-doc-ingestion-event-listener.<USER_NAME>-toolings.svc.cluster.local:8080`
 
-    **Endpoint:** `http://el-canopy-doc-ingestion-event-listener.<USER_NAME>-toolings.svc.cluster.local:8080`
+    **Events:** `Object Created`
 
-    ..and hit `Save Event Destination`.
+    You can click `Test Endpoint` to check that S4 can reach the event listener (heads up: this sends a test event, so it may start a pipeline run too). Then hit `Add Notification`.
 
-    ![minio-webhook-2.png](./images/minio-webhook-2.png)
+    ![s4-webhook-2.png](./images/s4-webhook-2.png)
 
-6. Strangely on top, MinIO will ask you to restart it to make the configuration takes effect. Click `Restart` and just refresh the page 🤷
+6. That's it, no restart needed 🙌 From now on, every file created in the `documents` bucket sends an event to the Tekton event listener.
 
-    ![minio-webhook-3.png](./images/minio-webhook-3.png)
+7. Now, you can download yet another syllabus that your choice from [RDU website](https://rdu-website-ai501.<CLUSTER_DOMAIN>) and upload it to `documents` bucket. You need to go to `Storage Browser` > `documents` for it.
 
-7. Now, let's associate this webhook with `documents` bucket. Go to Buckets > documents > Events and click `Subscribe to Event`. Select your newly created webhook from the dropdown menu of ARN, and check `PUT - Object Uploaded` as the event. `Save` your changes. You don't have to restart it again :)
+    ![s4-upload-pdf.gif](./images/s4-upload-pdf.gif)
 
-    ![minio-webhook-4.png](./images/minio-webhook-4.png)
-
-8. Now, you can download yet another syllabus that your choice from [RDU website](https://rdu-website-ai501.<CLUSTER_DOMAIN>) and upload it to `documents` bucket. You need to go to `Object Browser` > `documents` for it.
-
-    ![minio-upload-pdf.gif](./images/minio-upload-pdf.gif)
-
-9. After you upload the PDF, go to `OpenShift console` > `Pipelines` and observe that a pipeline is triggered.
+8. After you upload the PDF, go to `OpenShift console` > `Pipelines` and observe that a pipeline is triggered.
 
     ![rag-tekton-pipeline.png](./images/rag-tekton-pipeline.png)
 
-10. And if you go back to the OpenShift AI console, you'll see that `doc-ingestion` Kubeflow Pipeline is running:
+9. And if you go back to the OpenShift AI console, you'll see that `doc-ingestion` Kubeflow Pipeline is running:
 
     ![rag-kfp-pipelinerun.png](./images/rag-kfp-pipelinerun.png)
 
-11. After the pipeline finish, you'll see a automated push happened in `genaiops-gitops` repository (which in turn will start our eval pipeline). 
+10. After the pipeline finish, you'll see a automated push happened in `genaiops-gitops` repository (which in turn will start our eval pipeline). 
 
     ![gitea-auto-commit.png](./images/gitea-auto-commit.png)
 
-12. Now we need to think about the evals! What if your evals doesn't cover anything related to the last PDF you uploaded? Feel free to update your evals by for example adding more prompt & expected result pairs (Prompt Engineering Yay!). When you update the dataset, the evals pipeline will be triggered automagically! 
+11. Now we need to think about the evals! What if your evals doesn't cover anything related to the last PDF you uploaded? Feel free to update your evals by for example adding more prompt & expected result pairs (Prompt Engineering Yay!). When you update the dataset, the evals pipeline will be triggered automagically! 
 
 <!-- 
     And what happens when we see an update in `backend`?

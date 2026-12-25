@@ -8,7 +8,7 @@ Just like we practice throughout the course, we keep the cluster configuration a
 
 This repository has three main parts:
 - **Operators**: A Helm chart to deploy operators including OpenShift AI, GitOps, Pipelines, and GPU support.
-- **Toolings**: A Helm chart to configure shared infrastructure like MinIO, observability stack, and workbench templates.
+- **Toolings**: A Helm chart to configure shared infrastructure like S4 storage for logging, observability stack, and workbench templates.
 - **Student Content**: A Helm chart for per-student environments including ArgoCD instances and Data Science projects.
 
 ## Prerequisites
@@ -110,7 +110,7 @@ helm upgrade --install ai501-toolings toolings \
 ```
 
 This installs:
-- MinIO (S3-compatible storage)
+- S4 (S3-compatible storage) for the logging stack
 - Observability stack (Prometheus, Grafana, Tempo)
 - Custom workbench templates
 
