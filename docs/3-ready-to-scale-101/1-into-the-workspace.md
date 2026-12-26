@@ -53,7 +53,7 @@ When its Status is Ready, open it by clicking its name and use your credentials 
 
    ![code-server-terminal.png](./images/code-server-terminal.png)
 
-5. Clone the Canopy experimentation repository that has some Notebooks, and let's learn more about Llama Stack!
+5. Clone the Canopy experimentation repository that has some Notebooks, and let's get experimenting!
 
    ```bash
    git clone https://<USER_NAME>:<PASSWORD>@gitea-gitea.<CLUSTER_DOMAIN>/<USER_NAME>/experiments.git

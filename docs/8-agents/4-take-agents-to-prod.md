@@ -5,37 +5,9 @@ There are a few things we want to do, such as evaluating and observing the agent
 
 ## Deploy the Agent through GitOps
 
-1. We need to start by upgrading our test and prod Llama Stack, go to `genaiops-gitops/canopy/test/ogx/config.yaml` and update to this:
+1. Let's update our Canopy backend so it can use the agent feature. Go to your workbench and open the file `genaiops-gitops/canopy/test/backend/config.yaml`
 
-    ```yaml
-    ---
-    chart_path: charts/llama-stack-operator-instance
-    models:
-      - name: "llama32"
-        url: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
-    rag:                
-      enabled: true     
-      milvus:                 
-        service: "milvus-test" 
-    guardrails:
-      enabled: true
-    mcp:                # 👈 Add this ❗︎❗︎
-      enabled: true     # 👈 Add this ❗︎❗︎❗︎
-    ```
-
-2. Push this to git so that it takes effect:
-
-    ```bash
-    cd /opt/app-root/src/genaiops-gitops
-    git pull
-    git add .
-    git commit -m "📃 enable MCP 📃"
-    git push origin main
-    ```
-
-3. After Llama Stack has MCP enabled, we need to update our Canopy backend so it can use the agent feature. Go to your workbench and open the file `genaiops-gitops/canopy/test/backend/config.yaml`
-
-4. Edit the file to contain the `student-assistant` feature flag. Feel free to change the prompt, this is the system prompt just like before.
+2. Edit the file to contain the `student-assistant` feature flag. Feel free to change the prompt, this is the system prompt just like before.
 
     ```yaml
     ---
@@ -43,14 +15,15 @@ There are a few things we want to do, such as evaluating and observing the agent
     chart_path: chart
     summarization:
       enabled: true
-      model: vllm-llama32/llama32
-      endpoint: "http://llama-stack-service:8321/v1"
+      model: llama32
+      endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
       mlflow_prompt: summarization
       mlflow_prompt_version: latest
     information-search:
       enabled: true
-      endpoint: "http://llama-stack-service:8321/v1"
-      model: vllm-llama32/llama32
+      endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
+      model: llama32
+      milvus_uri: "http://milvus-test:19530"
       vector_db_id: genaiops_2026_05_25_21_39
       mlflow_prompt: information-search
       mlflow_prompt_version: latest
@@ -66,7 +39,8 @@ There are a few things we want to do, such as evaluating and observing the agent
       config: canopy-guardrails
     student-assistant:         # 👈 just add this block ❗︎❗︎❗︎ ❗︎❗︎❗︎ ❗︎❗︎❗︎
       enabled: true
-      model: vllm-llama32/llama32
+      endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
+      model: llama32
       temperature: 0.1
       vector_db_id: latest
       mcp_calendar_url: "http://canopy-mcp-calendar-mcp-server:8080/sse"
@@ -74,7 +48,7 @@ There are a few things we want to do, such as evaluating and observing the agent
       mlflow_prompt_version: latest
     ```
 
-5. Before we push this change, we need to create `student-assistant` prompt in our prompt registry. Go to OpenShift Dashboard > Gen AI Studio > Prompts under `<USER_NAME>-toolings` project and create `student-assistant` prompt. Then add this below prompt with a nice commit message:
+3. Before we push this change, we need to create `student-assistant` prompt in our prompt registry. Go to OpenShift Dashboard > Gen AI Studio > Prompts under `<USER_NAME>-toolings` project and create `student-assistant` prompt. Then add this below prompt with a nice commit message:
 
     ```bash
     You are a helpful assistant that helps students with their calendar and studies.
@@ -103,7 +77,7 @@ There are a few things we want to do, such as evaluating and observing the agent
     ```
 
 
-6. Deploy calendar API for your test environment via GitOps as well so that you can freely continue iterating on your experiment environment while further evaluation tests can happen in the test environment before taking the current setup to production. 
+4. Deploy calendar API for your test environment via GitOps as well so that you can freely continue iterating on your experiment environment while further evaluation tests can happen in the test environment before taking the current setup to production. 
 
   But this time, let's deploy it via GitOps! Create `calendar-mcp` folder under `/opt/app-root/src/genaiops-gitops/canopy/test` , then create `config.yaml` file, or simply run below command:
 
@@ -120,7 +94,7 @@ There are a few things we want to do, such as evaluating and observing the agent
   fullnameOverride: canopy-mcp-calendar
   ```
 
-7. Push the changes to Git..because, you know, GitOps!
+5. Push the changes to Git..because, you know, GitOps!
 
   ```bash
     cd /opt/app-root/src/genaiops-gitops/canopy/
@@ -130,7 +104,7 @@ There are a few things we want to do, such as evaluating and observing the agent
     git push
   ```
 
-8. Open the Canopy UI, change to the Student Assistant on the left side and ask `I need help understanding quantum chromodynamics.`.  
+6. Open the Canopy UI, change to the Student Assistant on the left side and ask `I need help understanding quantum chromodynamics.`.  
     The agent should try to find the information, fail, and then find a professor to help you and schedule a call with them.  
 
     If you don't have the Canopy open any longer, you can find it here: [https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN>](https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN>)

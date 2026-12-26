@@ -50,7 +50,7 @@ For now it will be fairly simple tracing, but you will se it more complex tracin
    ![timeline-breakdown.png](./images/timeline-breakdown.png)
 
 
-Note that this trace only captures spans that MLflow directly sees, so we don't have OGX or the frontend in here for example.  
+Note that this trace only captures spans that MLflow directly sees, so we don't have the model server or the frontend in here for example.  
 To add more information about parts of the stack outside MLflow we can `instrument` those pieces, either automatically or manually.  
 Since MLflow gives us all the information relevant for us right now though, we will not be doing any instrumentation here.
 

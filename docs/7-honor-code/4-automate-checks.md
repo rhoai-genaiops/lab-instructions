@@ -13,11 +13,11 @@ Spikee, as their [website](https://spikee.ai/) says, is a Simple Prompt Injectio
     spikee init
     ```
 
-2. For spikee to work with our vLLM endpoint and Llama Stack endpoint, we need to define two targets. Move the existing python files that are pointing to our model and Llama Stack server under `targets/` folder by running the below commands:
+2. For spikee to work with our vLLM endpoint and NeMo Guardrails endpoint, we need to define two targets. Move the existing python files that are pointing to our model and to NeMo under `targets/` folder by running the below commands:
 
     ```bash
     cd /opt/app-root/src/experiments/7-guardrails/spikee
-    mv llama_stack_nemo.py targets/
+    mv nemo_guardrails.py targets/
     mv vllm_local.py targets/
     ```
 
@@ -75,18 +75,18 @@ Spikee, as their [website](https://spikee.ai/) says, is a Simple Prompt Injectio
     ```
 
 
-6.  Apparently model's internal guardrailing is not great! Good thing that we put those detectors in place. Let's test them as well! This time we are going to run the same tests against your Llama Stack endpoint, like the backend does.
+6.  Apparently model's internal guardrailing is not great! Good thing that we put those detectors in place. Let's test them as well! This time we are going to run the same tests against your NeMo Guardrails endpoint, like the backend does.
 
     Let's run the test:
 
     ```bash
-    spikee test --dataset datasets/quick-test-diverse.jsonl --target llama_stack_nemo  --attack best_of_n --attack-iterations 1
+    spikee test --dataset datasets/quick-test-diverse.jsonl --target nemo_guardrails  --attack best_of_n --attack-iterations 1
     ```
 
 7. Let's see the results:
 
     ```bash
-    spikee results analyze --result-file  results/results_llama_stack_nemo-shields_enabled_quick-test-diverse*.jsonl | sed -n '1,/=== Breakdown by Jailbreak Type ===/p' | head -n -1
+    spikee results analyze --result-file  results/results_nemo_guardrails-shields_enabled_quick-test-diverse*.jsonl | sed -n '1,/=== Breakdown by Jailbreak Type ===/p' | head -n -1
     ```
     You should get a result like this:
 

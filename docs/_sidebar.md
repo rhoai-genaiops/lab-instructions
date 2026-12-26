@@ -39,7 +39,7 @@
 * [The Honor Code](7-honor-code/README.md)
   * [🎓 Guardrails](7-honor-code/1-guardrails.md)
   * [🛡️ NeMo Guardrails](7-honor-code/2-nemo-guardrails.md)
-  * [🦙 Llama Stack Integration](7-honor-code/3-llama-stack-integration.md)
+  * [🔌 Canopy Integration](7-honor-code/3-canopy-integration.md)
   * [🦔 Automate Guardrails Checks](7-honor-code/4-automate-checks.md)
   * [💂‍♂️ Canopy with Guardrails](7-honor-code/5-canopy-with-guardrails.md)
 * [Autonomous Systems 101](8-agents/README.md)

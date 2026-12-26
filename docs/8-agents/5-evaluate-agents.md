@@ -80,7 +80,6 @@ The evaluation pipeline can run unit tests alongside the other evaluations. Let'
     USER_NAME: <USER_NAME>
     CLUSTER_DOMAIN: <CLUSTER_DOMAIN>
     kfp:
-      llsUrl: http://llama-stack-service.<USER_NAME>-test.svc.cluster.local:8321
       backendUrl: http://canopy-backend.<USER_NAME>-test.svc.cluster.local:8000
     testing:                    # 👈 Add this
       enableUnitTests: true     # 👈 Add this

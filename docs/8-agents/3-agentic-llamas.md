@@ -1,4 +1,4 @@
-# Agentic Frameworks: Llama Stack & LangGraph
+# Agentic Frameworks: LangGraph
 
 ## From Scratch to Production
 
@@ -16,7 +16,7 @@ There are multiple agentic frameworks available, amongst them are:
 - **AutoGen**: Microsoft's multi-agent conversation framework
 - **Haystack**: End-to-end LLM orchestration
 
-Today we'll use **LangGraph** because it's powerful yet approachable, and it integrates cleanly with Llama Stack through OpenAI-compatible endpoints.
+Today we'll use **LangGraph** because it's powerful yet approachable, and it works with any model served through an OpenAI-compatible endpoint - like our Llama 3.2 on OpenShift AI.
 
 ## The Use Case
 
@@ -26,29 +26,16 @@ We'll build a **knowledge-based chatbot** that can:
 
 This requires the agent to reason about when to search vs. when to schedule - perfect for demonstrating LangGraph's simplicity!
 
-## Enable MCP in LlamaStack
+## How the Agent Gets Its Tools
 
-Before we start, we need to enable MCP support in your Llama Stack instance:
+Our agent needs two kinds of tools:
 
-1. Go to **OpenShift Console** → **Helm** → **Releases**
+- **Python tools** we write ourselves, like searching the knowledge base in Milvus or looking up professors
+- **MCP tools** from the calendar MCP server you used in the previous notebooks
 
-    ![helm-release-2.png](images/helm-release-2.png)
+In the ReAct notebook, you wrote a wrapper for every MCP tool by hand. This time, the **LangChain MCP Adapters** do it for us: they connect to the MCP server, discover all the tools it exposes (`create_event`, `get_upcoming_events`, `search_events`...) and turn each one into a regular LangGraph tool. Add a new tool to the MCP server, and the agent picks it up next time it starts - no code change.
 
-2. Find `llama-stack-operator-instance`, click the **three dots** → **Upgrade**
-
-    ![upgrade-lls](images/upgrade-lls.png)
-
-3. In the Form view, open the **MCP section**, select **`enabled`**, and click **Upgrade**
-
-    ![enable-mcp](images/enable-mcp.png)
-
-This enables our MCP Calendar tool that LangGraph will use.
-
-## Why Llama Stack?
-
-Llama Stack does three things here that make the difference: it serves the model, manages the RAG vector store, and ✨crucially✨ exposes a **Responses API** that goes beyond standard Chat Completions. With standard Chat Completions, you'd have to write a Python wrapper function for every tool an MCP server exposes (the same manual approach you used when building the ReAct agent from scratch). The Responses API skips all of that: you pass it an MCP server binding, and it discovers the available tools and handles execution automatically. Llama Stack knows about the calendar server because the Helm upgrade you just did registered it as a `tool_group` at startup.
-
-LangGraph does have its own MCP support and could connect directly to the model without Llama Stack. The reason we use it here is that it's already the platform underneath everything: the model, the vector store, the MCP connections. So infrastructure concerns stay in one place rather than scattered across your application code. Swapping a model or MCP server becomes a config change, not a code change.
+The model itself doesn't need anything special: vLLM serves Llama 3.2 with **tool calling** enabled, so LangGraph sends the tool definitions with each request through the standard OpenAI-compatible Chat Completions API, and the model answers with the tool it wants to call.
 
 ## Let's Build It!
 

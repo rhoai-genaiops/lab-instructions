@@ -53,8 +53,9 @@ Let's directly do this in `test` environment for simplicity.
         mlflow_prompt_version: latest
       information-search:         
         enabled: true
-        endpoint: "http://llama-stack-service:8321/v1"
-        model: vllm-llama32/llama32
+        endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
+        model: llama32
+        milvus_uri: "http://milvus-test:19530"
         vector_db_id: genaiops_2026_05_25_21_39
         mlflow_prompt: information-search
         mlflow_prompt_version: latest
@@ -189,8 +190,9 @@ This uses a **champion/challenger** pattern: your current prompt is the **champi
 
    information-search:         
      enabled: true
-     endpoint: "http://llama-stack-service:8321/v1"
-     model: vllm-llama32/llama32
+     endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
+     model: llama32
+     milvus_uri: "http://milvus-test:19530"
      vector_db_id: genaiops_2026_05_25_21_39
      mlflow_prompt: information-search
      mlflow_prompt_version: latest
