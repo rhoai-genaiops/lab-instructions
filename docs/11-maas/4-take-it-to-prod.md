@@ -132,7 +132,7 @@ Well, test first.
     chart_path: charts/llama-stack-operator-instance
     models:
       - name: "llama32"
-        url: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+        url: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
       - name: "llama32-fp8"   
         url: "http://llama-32-fp8-predictor.ai501.svc.cluster.local:8080/v1" 
       - name: "Llama-3.2-3B-Instruct-FP8"     # 👈 ADD THIS ❗︎❗︎

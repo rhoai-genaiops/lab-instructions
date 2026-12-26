@@ -61,7 +61,7 @@ We will be triggering it from a Tekton Pipeline, where we both will have a step 
     CLUSTER_DOMAIN: <CLUSTER_DOMAIN>
     kfp:
       backendUrl: http://canopy-backend.<USER_NAME>-test.svc.cluster.local:8000
-      llmEndpoint: "http://llama-32-predictor.ai501.svc.cluster.local:8080"
+      llmEndpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000"
     ```
 
 3. And finally commit and push it to git, as it only counts if it's in git 😉

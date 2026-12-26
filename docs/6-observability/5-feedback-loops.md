@@ -48,7 +48,7 @@ Let's directly do this in `test` environment for simplicity.
       summarization:
         enabled: true
         model: llama32
-        endpoint: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+        endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
         mlflow_prompt: summarization
         mlflow_prompt_version: latest
       information-search:         
@@ -183,7 +183,7 @@ This uses a **champion/challenger** pattern: your current prompt is the **champi
    summarization:
      enabled: true
      model: llama32
-     endpoint: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+     endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
      mlflow_prompt: summarization
      mlflow_prompt_version: champion  # 👈 ❗︎❗︎❗︎ pin to champion for A/B ❗︎❗︎❗︎❗︎❗︎❗︎
 

@@ -225,7 +225,7 @@ LiteMaaS uses [LiteLLM](https://github.com/BerriAI/litellm) as its backend proxy
 
   **Description:** `Meta Llama 3.2 3B is a lightweight 3B-parameter, multilingual text-only LLM`
 
-  **API Base URL:** `http://llama-32-predictor.ai501.svc.cluster.local:8080/v1`
+  **API Base URL:** `https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1`
 
   **Backend Model Name:** `llama32`  
 

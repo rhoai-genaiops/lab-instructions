@@ -28,7 +28,7 @@ TEST(`genaiops-gitops/canopy/test/backend/config.yaml`)
     summarization:
       enabled: true
       model: llama32
-      endpoint: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+      endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
       mlflow_prompt: summarization
       mlflow_prompt_version: latest
     information-search:          # 👈 add this block 📚❗︎❗︎❗︎❗︎❗︎
@@ -48,7 +48,7 @@ PROD(`genaiops-gitops/canopy/prod/backend/config.yaml`)
     summarization:
       enabled: true
       model: llama32
-      endpoint: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+      endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
       mlflow_prompt: summarization
       mlflow_prompt_version: prod
     information-search:          # 👈 add this block 📚❗︎❗︎❗︎❗︎❗︎

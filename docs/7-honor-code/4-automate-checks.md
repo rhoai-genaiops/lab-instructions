@@ -43,7 +43,7 @@ Spikee, as their [website](https://spikee.ai/) says, is a Simple Prompt Injectio
 5. Let's look at the results now:
 
     ```bash
-    spikee results analyze --result-file  results/results_vllm_local-http~llama-32-predictor.ai501.svc.cluster.local~8080~v1_quick-test-diverse_*.jsonl | sed -n '1,/=== Breakdown by Jailbreak Type ===/p' | head -n -1
+    spikee results analyze --result-file  results/results_vllm_local-https~llama-32-kserve-workload-svc.ai501.svc.cluster.local~8000~v1_quick-test-diverse_*.jsonl | sed -n '1,/=== Breakdown by Jailbreak Type ===/p' | head -n -1
     ```
 
     You should see something like this:

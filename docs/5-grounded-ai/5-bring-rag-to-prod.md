@@ -100,7 +100,7 @@ Let's deploy some OGX (Llama Stack) for Canopy!
 3. We need to provide our LLM endpoint to Llama Stack, the same way we did to Canopy frontend. The helm chart already comes with good default values. Check if the below values are set correctly under `models`, and RAG is enabled:
 
     - name: `llama32`
-    - url: `http://llama-32-predictor.ai501.svc.cluster.local:8080/v1`
+    - url: `https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1`
     - rag: `enabled:true`
 
 ..and click `Create`.
@@ -129,7 +129,7 @@ Let's deploy some OGX (Llama Stack) for Canopy!
     chart_path: charts/llama-stack-operator-instance
     models:
       - name: "llama32"
-        url: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+        url: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
     rag:
       enabled: true
       milvus:
@@ -143,7 +143,7 @@ Let's deploy some OGX (Llama Stack) for Canopy!
     chart_path: charts/llama-stack-operator-instance
     models:
       - name: "llama32"
-        url: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+        url: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
     rag:
       enabled: true
       milvus:
