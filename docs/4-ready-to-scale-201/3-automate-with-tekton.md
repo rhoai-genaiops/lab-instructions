@@ -32,7 +32,6 @@ We also need to set up our pipeline server for our `toolings` namespace, but thi
     git commit -m  "🪈 Set up our pipeline server 🪈"
     git push 
     ```
-
 5. As soon as it's ready, you can go to `OpenShift AI` -> `Projects` -> `<USER_NAME>-toolings` -> `Pipelines` and see that it's available to start importing pipelines:  
 
     ![dspa-ready](images/dspa-ready.png)
@@ -80,6 +79,8 @@ We will be triggering it from a Tekton Pipeline, where we both will have a step 
     After the pipeline is complete it also raises the changes in `test` as a PR to `prod`.
 
     ![tekton-pipeline](images/tekton-pipeline.png)
+
+> _If you see 404 when opening Pipelines, wait a few seconds or refresh; the page loads once the Pipelines plugin is ready._
 
 5. Great, we have our pipeline! However, so far we would still need to trigger it manually, the only difference from before is that we now trigger a Tekton pipeline that then triggers our Kubeflow pipeline and nothing more...
 
