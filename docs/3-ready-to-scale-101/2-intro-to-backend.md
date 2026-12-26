@@ -22,7 +22,7 @@ We'll separate out the LLM business logic from the frontend into its own backend
     summarization:
       enabled: true
       model: llama32
-      endpoint: 'http://llama-32-predictor.ai501.svc.cluster.local:8080/v1'
+      endpoint: 'https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1'
       mlflow_prompt_version: latest
       mlflow_prompt: summarization # 👈 your prompt registry entry 
     ```

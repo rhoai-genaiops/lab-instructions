@@ -46,7 +46,7 @@ In order to interact with OpenShift via the command line you will need to log in
       * Repository URL: `https://rhoai-genaiops.github.io/genaiops-helmcharts/`
       * Select `Helm` from the right GIT/HELM drop down menu
       * Chart: `token-visualizer`
-      * Version: `1.0.2`
+      * Version: `1.0.4`
    * On the "DESTINATION" box
       * Cluster URL: `https://kubernetes.default.svc`
       * Namespace: `<USER_NAME>-toolings`
@@ -98,15 +98,15 @@ In order to interact with OpenShift via the command line you will need to log in
 
 Gitea is a lightweight, self-hosted Git server that allows teams to manage repositories, track issues, and collaborate on code efficiently. It is open-source, easy to deploy, and supports various version control operations. Gitea serves as our central repository in this workshop where your `genaiops-gitops` configurations will reside for seamless integration with Argo CD.
 
-1. Log into Gitea with your credentials. Gitea URL:
+1. Log into Gitea with your credentials. Gitea URL with the same credentials:
 
     ```bash
     https://gitea-gitea.<CLUSTER_DOMAIN>
     ```
 
-    username: <USER_NAME>
+    username: `<USER_NAME>`
 
-    password: <PASSWORD>
+    password: `<PASSWORD>`
     
     You will see a `genaiops-gitops` repository already created for you. It is the git repository that we are going to use for **GIT**Ops purposes. It will serve as a mono-repo holding both our tooling configuration and the application deployment definitions. In the real world, you may want to separate these into different repos! Anyways, let's get started!
 
