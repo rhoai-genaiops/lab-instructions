@@ -20,6 +20,8 @@ The Canopy backend already has a RAG setup behind a feature flag, we just need t
 
 4. Edit the file to contain the `information-search` feature flag. Feel free to change the prompt, this is a system prompt just like before.
 
+    The backend embeds each question with the shared embedding model and searches the Milvus database of its own environment (`milvus_uri`). Test follows the `latest` alias, so it always sees the newest documents. Prod is pinned to a specific collection — new documents only reach prod after they pass the evals 🛡️
+
 TEST(`genaiops-gitops/canopy/test/backend/config.yaml`)
 
     ---
@@ -33,8 +35,9 @@ TEST(`genaiops-gitops/canopy/test/backend/config.yaml`)
       mlflow_prompt_version: latest
     information-search:          # 👈 add this block 📚❗︎❗︎❗︎❗︎❗︎
       enabled: true
-      endpoint: "http://llama-stack-service:8321/v1"
-      model: vllm-llama32/llama32
+      endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
+      model: llama32
+      milvus_uri: "http://milvus-test:19530"
       vector_db_id: latest
       mlflow_prompt: information-search
       mlflow_prompt_version: latest
@@ -53,9 +56,10 @@ PROD(`genaiops-gitops/canopy/prod/backend/config.yaml`)
       mlflow_prompt_version: prod
     information-search:          # 👈 add this block 📚❗︎❗︎❗︎❗︎❗︎
       enabled: true
-      endpoint: "http://llama-stack-service:8321/v1"
-      model: vllm-llama32/llama32
-      vector_db_id: latest
+      endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
+      model: llama32
+      milvus_uri: "http://milvus-prod:19530"
+      vector_db_id: docling_vector_db_genaiops
       mlflow_prompt: information-search
       mlflow_prompt_version: prod
     

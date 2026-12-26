@@ -1,6 +1,6 @@
 # Get prepared for prod
 
-So far we experienced RAG pieces on our workbench or playground. We need to set things up with GitOps for the higher environments, bring more automation, and introduce an orchestration layer that will make our RAG more powerful and portable — more on that shortly!
+So far we experienced RAG pieces on our workbench or playground. We need to set things up with GitOps for the higher environments, bring more automation, and make sure every component of our RAG system speaks the same "embedding language" — more on that shortly!
 
 ## 📊 Deploy Milvus Test & Prod
 
@@ -69,103 +69,27 @@ So far we experienced RAG pieces on our workbench or playground. We need to set 
 
     As you can see, it's completely empty, but we'll fix that soon in an automated way 🔨  
 
-# 🦙 OGX (Open GenAI Stack) - A unifying framework
+# 🧮 One Embedding Model for Everyone
 
-Until now, Canopy has always talked to the model directly — a single hardcoded endpoint. That was enough when all we needed was to send a prompt and get a response.
+Until now, the embedding model ran inside your workbench: `SentenceTransformer("all-MiniLM-L6-v2")` downloaded the model and turned text into vectors right there in the notebook.
 
-RAG adds a second component: the vector database. Different teams use different ones and we might want to swap ours out as our requirements evolve. Your application shouldn't need to know or care which one it's talking to.
+In production, there are several components that need embeddings:
 
-**OGX (Open GenAI Stack, formerly Llama Stack)** sits between your application and your RAG infrastructure. It provides a unified API for vector store operations, so swapping the database backend becomes a config change in OGX rather than a code change in your application. It supports 16 vector store providers out of the box — Milvus, Chroma, pgvector, Qdrant, Weaviate, and more.
+- the **ingestion pipeline** embeds every chunk of every new document before storing it in Milvus
+- the **Canopy backend** embeds every user question before searching Milvus for the closest chunks
 
-Beyond provider portability, OGX also unlocks RAG capabilities that are hard to build yourself:
+They must use **exactly the same model** — vectors from different models live in different "spaces" and can't be compared. So rather than letting each component download and run its own copy, the platform **serves the embedding model once**, just like our LLMs. Your cluster admin already deployed `all-MiniLM-L6-v2` from the Red Hat AI model catalog as an `LLMInferenceService` in the `ai501` namespace. Every component calls it through the same OpenAI-compatible API:
 
-- **Hybrid search** — combine vector similarity with keyword search in a single query, which significantly improves retrieval quality for real-world content
-- **Contextual chunking** — instead of splitting documents by token count, an LLM enriches each chunk with its surrounding context before it's stored, making retrieval much more accurate
-- **Multiple embedding models** — switch between nomic-embed, BGE, MiniLM, or any sentence-transformers model without changing your application code
+```
+https://all-minilm-l6-v2-kserve-workload-svc.ai501.svc.cluster.local:8000/v1/embeddings
+```
 
-We won't use all of these today, but they're there when you need them. You can read more at: [https://ogx-ai.github.io/docs/concepts/file_operations_vector_stores#search-capabilities](https://ogx-ai.github.io/docs/concepts/file_operations_vector_stores#search-capabilities)
+Same model as in your notebooks, so nothing changes in the results — but nobody needs to bundle the model anymore, and upgrading it becomes a platform change instead of a code change in every app.
 
-Let's deploy some OGX (Llama Stack) for Canopy! 
+# Try the production flow in a notebook
 
-(a little hint: your Gen AI Playground has been using OGX from the start 🥳)
+There is one more notebook we'd like to go through before we automate things: it uses the served embedding model, stores the chunk text alongside the vectors in Milvus, and introduces Milvus **aliases** — the trick that lets Canopy always search the `latest` documents without code changes.
 
-1. Let's quickly deploy it to our experimentation environment the same way we deployed other tools. In Openshift console, again expand `Helm` section from the left menu, click `Releases` and make sure you are on `<USER_NAME>-canopy` project. Then from the top right select `Create Helm Release`. 
-
-    ![llama-stack-helm-release.png](./images/llama-stack-helm-release.png)
-
-2. Select `GenAIOps Helm Charts` from the Chart Repositories list and choose `Llama Stack Operator Instance`
-
-    ![llama-stack-helmchart.png](./images/llama-stack-helmchart.png)
-
-3. We need to provide our LLM endpoint to Llama Stack, the same way we did to Canopy frontend. The helm chart already comes with good default values. Check if the below values are set correctly under `models`, and RAG is enabled:
-
-    - name: `llama32`
-    - url: `https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1`
-    - rag: `enabled:true`
-
-..and click `Create`.
-
-4. Observe that the Llama Stack is running in your environment:
-
-    ![llama-stack-ocp.png](./images/llama-stack-ocp.png)
-
-5. From an enduser point of view, there shouldn't be any change. Now OGX (Llama Stack) is accessing the model (and soon to Milvus DB) instead of backend accessing them directly. You can check it by connecting to Canopy UI in the `<USER_NAME>-canopy` environment.
-
-6. For `test` and `prod`, let's setup Llama Stack to deploy via Argo CD. Create `test/ogx/config.yaml` and `prod/ogx/config.yaml`:
-
-    ```bash
-    mkdir -p /opt/app-root/src/genaiops-gitops/canopy/test/ogx
-    mkdir -p /opt/app-root/src/genaiops-gitops/canopy/prod/ogx
-    touch /opt/app-root/src/genaiops-gitops/canopy/test/ogx/config.yaml
-    touch /opt/app-root/src/genaiops-gitops/canopy/prod/ogx/config.yaml
-    ```
-
-    And paste the below config to the respective `config.yaml`:
-
-    **FOR TEST**:
-
-    ```yaml
-    ---
-    chart_path: charts/llama-stack-operator-instance
-    models:
-      - name: "llama32"
-        url: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
-    rag:
-      enabled: true
-      milvus:
-        service: "milvus-test"
-    ``` 
-
-    **FOR PROD**:
-
-    ```yaml
-    ---
-    chart_path: charts/llama-stack-operator-instance
-    models:
-      - name: "llama32"
-        url: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
-    rag:
-      enabled: true
-      milvus:
-        service: "milvus-prod"
-    ``` 
-
-7. Let's get them deployed! Of course - they are not real unless they are in git!
-
-    ```bash
-    cd /opt/app-root/src/genaiops-gitops
-    git pull
-    git add .
-    git commit -m  "🦙 ADD - Open GenAI Stack instances 🦙"
-    git push 
-    ```
-
-    And now, let's get our hands to it!
-
-# Send a request to Milvus through OGX
-
-There is one more Notebook we'd like to go through and it is to get you hands on with OGX before we update our backend to use it.
-
-Head over to your workbench and follow `experiments/5-rag/4-using-ogx.ipynb` notebook.
+Head over to your workbench and follow `experiments/5-rag/4-serving-embeddings.ipynb` notebook.
 
 When you are done, let's enable some automation for RDU students 🌳📚

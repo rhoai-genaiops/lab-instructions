@@ -65,8 +65,8 @@ Time to run yet another pipeline!
    This is your document processing pipeline. It will:
    - Connects to Docling
    - Process the documents
-   - Connect to your vector database
-   - Add the processed documents to the database
+   - Split them into chunks and embed them with the shared embedding model
+   - Add the chunks to your test and prod vector databases
 
    Much of this processed is based on these settings/arguments you can find close to the bottom of the pipeline code, review them quick to see that we are doing the same thing as before, now just automated:
 
@@ -75,19 +75,16 @@ Time to run yet another pipeline!
    arguments = {
         "s3_secret_name": "documents", 
         "s3_bucket_name": "documents",  
-        "embedding_model": "sentence-transformers/nomic-ai/nomic-embed-text-v1.5",
-        "embedding_dimension": 768,
+        "embedding_model": "all-minilm-l6-v2",
+        "embedding_dimension": 384,
+        "embedding_endpoint": "https://all-minilm-l6-v2-kserve-workload-svc.ai501.svc.cluster.local:8000/v1",
         "chunk_size_tokens": 512,
-        "vector_provider": "milvus",
         "docling_service": "http://docling-v0-7-0-predictor.ai501.svc.cluster.local:5001",
         "processing_timeout": 180,
-        "llama_stack_url": "http://llama-stack-service:8321",            # We will update these values later
-        "prod_llama_stack_url": "http://llama-stack-service-prod:8321",  # We will update these values later
-        "model_id": "llama32",
-        "temperature": 0.0,
-        "max_tokens": 4096,
-        "vector_db_id": "docling_vector_db_genaiops",  
-        "test_vector_db_alias": "latest" 
+        "milvus_uri": "http://milvus-test:19530",       # We will update these values later
+        "prod_milvus_uri": "http://milvus-prod:19530",  # We will update these values later
+        "vector_db_id": "docling_vector_db_genaiops",  # Milvus collection used by Canopy backend
+        "test_vector_db_alias": "latest"  # Alias for the test collection
     }
    </code></pre>
    </div>
@@ -113,16 +110,16 @@ Time to run yet another pipeline!
 
    ![doc-ingest-run.png](./images/doc-ingest-run.png)
 
-6. Give the run a name, like `Ingest physics syllabus`. Scroll down, there are a couple of parameters. You need to change the Llama Stack values as below:
+6. Give the run a name, like `Ingest physics syllabus`. Scroll down, there are a couple of parameters. The pipeline runs in your toolings namespace, so you need to point the Milvus values to the full addresses of your test and prod databases:
 
-   **llama_stack_url**: `http://llama-stack-service.<USER_NAME>-test.svc.cluster.local:8321`
+   **milvus_uri**: `http://milvus-test.<USER_NAME>-test.svc.cluster.local:19530`
 
-   **prod_llama_stack_url**: `http://llama-stack-service.<USER_NAME>-prod.svc.cluster.local:8321`
+   **prod_milvus_uri**: `http://milvus-prod.<USER_NAME>-prod.svc.cluster.local:19530`
 
 
    It should look something like this:
 
-   ![llama-stack-url](images/llama-stack-url.png)
+   ![milvus-uri](images/milvus-uri.png)
 
 7.  Press `Create run` to start running the pipeline 🏃‍♀️
 
