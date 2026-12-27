@@ -65,7 +65,7 @@ Adding a new MCP server to the agent is now just another entry in this list. Let
     ab_testing:             
       enabled: false         
       mlflow_prompt_b_version: latest 
-    shields:
+    guardrails:
       enabled: true
       endpoint: http://canopy-guardrails/v1
       model: llama32

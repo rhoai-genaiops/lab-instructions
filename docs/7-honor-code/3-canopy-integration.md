@@ -12,12 +12,12 @@ Canopy Backend → NeMo Guardrails → LLM
 
 NeMo runs the **input rails** on the user's message, calls the LLM itself only if the message is safe, and then runs the **output rails** on the model's answer before it goes back to Canopy. If a rail fires, NeMo answers with its refusal message instead (the ones starting with an emoji, like 🛡️ or 🚫).
 
-## Enable Shields in the Backend
+## Enable Guardrails in the Backend
 
-1. In your `<USER_NAME>-canopy` environment, go to **Helm > Releases > canopy-backend > Upgrade**. In the YAML view, add the `shields` block:
+1. In your `<USER_NAME>-canopy` environment, go to **Helm > Releases > canopy-backend > Upgrade**. In the YAML view, add the `guardrails` block:
 
     ```yaml
-    shields:   # 👈 Add this block ‼️‼️‼️‼️
+    guardrails:   # 👈 Add this block ‼️‼️‼️‼️
       enabled: true
       endpoint: http://canopy-guardrails/v1
       model: llama32

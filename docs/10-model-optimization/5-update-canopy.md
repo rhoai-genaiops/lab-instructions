@@ -26,10 +26,10 @@ https://llama-32-fp8-kserve-workload-svc.ai501.svc.cluster.local:8000/v1
       max_tokens: 2048 # 👈 update this ❗️❗️❗️
     ```
 
-    ..and the model name in the `shields` block:
+    ..and the model name in the `guardrails` block:
 
     ```yaml
-    shields:
+    guardrails:
       enabled: true
       endpoint: http://canopy-guardrails/v1
       model: llama32-fp8 # 👈 update this ❗️❗️❗️
@@ -81,7 +81,7 @@ Once the backend and the guardrails are running, let's verify Canopy can communi
       enabled: false
     ab_testing:
       enabled: false
-    shields:
+    guardrails:
       enabled: true
       endpoint: http://canopy-guardrails/v1
       model: llama32-fp8 # 👈 Update this  ❗︎❗︎

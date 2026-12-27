@@ -20,12 +20,12 @@ We did a few tests and are satisfied with the results. But before we bring all t
     chart_path: charts/nemo-guardrails-orchestrator
     ```
 
-## Enable Shields in the Backend
+## Enable Guardrails in the Backend
 
-2. Open `genaiops-gitops/canopy/test/backend/config.yaml` and add the same `shields` block you used in your Canopy environment:
+2. Open `genaiops-gitops/canopy/test/backend/config.yaml` and add the same `guardrails` block you used in your Canopy environment:
 
     ```yaml
-    shields:   # 👈 Add this block ❗︎
+    guardrails:   # 👈 Add this block ❗︎
       enabled: true
       endpoint: http://canopy-guardrails/v1
       model: llama32

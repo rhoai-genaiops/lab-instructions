@@ -171,7 +171,7 @@ Well, test first.
       enabled: false
     ab_testing:
       enabled: false
-    shields: 
+    guardrails: 
       enabled: true
       endpoint: http://canopy-guardrails/v1
       model: llama32

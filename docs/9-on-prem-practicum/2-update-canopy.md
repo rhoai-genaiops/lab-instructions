@@ -20,10 +20,10 @@ Now that we have a model running locally, it's time to connect Canopy to it. Can
       max_tokens: 512 # 👈 ADD this ❗️❗️❗️
     ```
 
-    And since the chat goes through the guardrails, update the model name in the `shields` block too:
+    And since the chat goes through the guardrails, update the model name in the `guardrails` block too:
 
     ```yaml
-    shields:
+    guardrails:
       enabled: true
       endpoint: http://canopy-guardrails/v1
       model: tinyllama # 👈 UPDATE this ❗️❗️❗️

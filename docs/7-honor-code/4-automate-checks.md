@@ -86,7 +86,7 @@ Spikee, as their [website](https://spikee.ai/) says, is a Simple Prompt Injectio
 7. Let's see the results:
 
     ```bash
-    spikee results analyze --result-file  results/results_nemo_guardrails-shields_enabled_quick-test-diverse*.jsonl | sed -n '1,/=== Breakdown by Jailbreak Type ===/p' | head -n -1
+    spikee results analyze --result-file  results/results_nemo_guardrails-guardrails_enabled_quick-test-diverse*.jsonl | sed -n '1,/=== Breakdown by Jailbreak Type ===/p' | head -n -1
     ```
     You should get a result like this:
 

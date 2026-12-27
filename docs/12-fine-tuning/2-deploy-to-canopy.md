@@ -168,7 +168,7 @@ Let's get this Socratic tutor fully set up in Canopy!
     enabled: false
   ab_testing:
     enabled: false
-  shields: 
+  guardrails: 
     enabled: true
     endpoint: http://canopy-guardrails/v1
     model: llama32
