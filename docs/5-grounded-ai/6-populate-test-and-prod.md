@@ -79,7 +79,7 @@ Time to run yet another pipeline!
         "embedding_dimension": 384,
         "embedding_endpoint": "https://all-minilm-l6-v2-kserve-workload-svc.ai501.svc.cluster.local:8000/v1",
         "chunk_size_tokens": 512,
-        "docling_service": "http://docling-v0-7-0-predictor.ai501.svc.cluster.local:5001",
+        "docling_service": "http://docling.ai501.svc.cluster.local:5001",
         "processing_timeout": 180,
         "milvus_uri": "http://milvus-test:19530",       # We will update these values later
         "prod_milvus_uri": "http://milvus-prod:19530",  # We will update these values later
