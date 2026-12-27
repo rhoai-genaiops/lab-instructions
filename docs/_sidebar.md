@@ -50,6 +50,7 @@
   * [✅ Take Agents to Prod](8-agents/4-take-agents-to-prod.md)
   * [🔬 Evaluate Agents](8-agents/5-evaluate-agents.md)
   * [🔐 Extra Credit:  Securing MCP Servers](8-agents/6-securing-mcp-servers.md)
+  * [🤓 Extra Credit: Frameworks vs Harnesses](8-agents/7-extra-credit-frameworks-vs-harnesses.md)
 * [On-Prem Practicum](9-on-prem-practicum/README.md)
   * [🏠 Deploy LLMs](9-on-prem-practicum/1-deploy-llms.md)
   * [🔄 Update Canopy](9-on-prem-practicum/2-update-canopy.md)
