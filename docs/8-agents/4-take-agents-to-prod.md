@@ -32,7 +32,7 @@ Let's try it in our experimentation environment first.
 
     ..and hit **Create**. Within a minute you'll see two new pods in the Topology view: the gateway itself (Envoy) and the broker that keeps the federated tool list.
 
-3. Go back to your workbench and continue with the last section of **`experiments/8-agents/4-agentic-llamas.ipynb`**, *Many servers, one endpoint*. You'll point the same agent at the gateway, and it will discover the weather tools without a single line of agent code changing 🌦️
+3. Go back to your workbench and continue with the last section of **`experiments/8-agents/4-langgraph-agents.ipynb`**, *Many servers, one endpoint*. You'll point the same agent at the gateway, and it will discover the weather tools without a single line of agent code changing 🌦️
 
 Adding a new MCP server to the agent is now just another entry in this list. Let's take all of this to the test environment!
 

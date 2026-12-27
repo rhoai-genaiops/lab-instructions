@@ -46,7 +46,7 @@
   * [🚂 Intro to Agents](8-agents/0-intro-to-agents.md)
   * [🔨 What are Tools?](8-agents/1-what-are-tools.md)
   * [🤖 Agentic Workflows](8-agents/2-agentic-workflows.md)
-  * [🦙 Agentic Llamas](8-agents/3-agentic-llamas.md)
+  * [🕸️ Agentic Frameworks](8-agents/3-agentic-frameworks.md)
   * [✅ Take Agents to Prod](8-agents/4-take-agents-to-prod.md)
   * [🔬 Evaluate Agents](8-agents/5-evaluate-agents.md)
   * [🔐 Extra Credit:  Securing MCP Servers](8-agents/6-securing-mcp-servers.md)

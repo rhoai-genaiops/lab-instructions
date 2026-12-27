@@ -40,4 +40,4 @@ The model itself doesn't need anything special: vLLM serves Llama 3.2 with **too
 ## Let's Build It!
 
 Ready to see how much easier this gets? You'll build the same agentic capabilities with **~70% less code**. Just clean, declarative agent definitions.  
-Go to your workbench and open **`experiments/8-agents/4-agentic-llamas.ipynb`**
+Go to your workbench and open **`experiments/8-agents/4-langgraph-agents.ipynb`**
