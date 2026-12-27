@@ -2,7 +2,7 @@
 
 RAG is, in its simplest form, just about sending more information into the prompt that the model can use to answer more intelligently/grounded.  
 
-Our prompt can with RAG look something like this:
+Our prompt with RAG can look something like this:
 
 ```
 You are a helpful, respectful and honest assistant named Canopy built to answer scientific questions.
