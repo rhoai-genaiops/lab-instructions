@@ -3,6 +3,39 @@
 Now that we have our new fresh agent, let's take it to production!  
 There are a few things we want to do, such as evaluating and observing the agent, but let's start with adding in the feature flag to enable it in the backend.
 
+## 🌉 Many MCP Servers, One Endpoint: MCP Gateway
+
+Right now our agent talks to a single MCP server, and it knows that server's address. But think about a real university: a calendar server, a library server, a grades server, a weather server... Every agent would need to know every server's address, and every team would solve routing, discovery and security on their own. 🤯
+
+An **MCP Gateway** fixes that. It's a single endpoint that sits in front of all your MCP servers and **federates** their tools: the agent connects to the gateway once and discovers the tools of every server registered behind it. Each server's tools get a prefix, so `create_event` from the calendar server becomes `calendar_create_event`, and tools from different servers never clash. OpenShift AI's platform already ships the gateway (as part of Red Hat Connectivity Link), so we only need to create one for our environment and tell it which servers to federate.
+
+Let's try it in our experimentation environment first.
+
+1. In your `<USER_NAME>-canopy` environment, go to **Helm > Releases > Create Helm Release**, select `GenAIOps Helm Charts` and choose `MCP Gateway`.
+
+2. In the YAML view, register two servers: the calendar MCP server you deployed earlier, and the weather MCP server that is shared by everyone in the `ai501` namespace:
+
+    ```yaml
+    servers:
+      - name: calendar
+        prefix: calendar_
+        service: canopy-mcp-calendar-mcp-server
+        port: 8080
+        path: /mcp
+      - name: weather
+        prefix: weather_
+        service: mcp-weather
+        namespace: ai501
+        port: 80
+        path: /mcp
+    ```
+
+    ..and hit **Create**. Within a minute you'll see two new pods in the Topology view: the gateway itself (Envoy) and the broker that keeps the federated tool list.
+
+3. Go back to your workbench and continue with the last section of **`experiments/8-agents/4-agentic-llamas.ipynb`**, *Many servers, one endpoint*. You'll point the same agent at the gateway, and it will discover the weather tools without a single line of agent code changing 🌦️
+
+Adding a new MCP server to the agent is now just another entry in this list. Let's take all of this to the test environment!
+
 ## Deploy the Agent through GitOps
 
 1. Let's update our Canopy backend so it can use the agent feature. Go to your workbench and open the file `genaiops-gitops/canopy/test/backend/config.yaml`
@@ -43,7 +76,7 @@ There are a few things we want to do, such as evaluating and observing the agent
       model: llama32
       temperature: 0.1
       vector_db_id: latest
-      mcp_url: "http://mcp-gateway-data-science-gateway-class:8080/mcp"   # 👈 the MCP Gateway (see step 5)
+      mcp_url: "http://mcp-gateway-data-science-gateway-class:8080/mcp"   # 👈 the MCP Gateway
       mlflow_prompt: student-assistant
       mlflow_prompt_version: latest
     ```
@@ -96,11 +129,7 @@ There are a few things we want to do, such as evaluating and observing the agent
   fullnameOverride: canopy-mcp-calendar
   ```
 
-5. One more thing before we push. Right now our agent talks to a single MCP server. But think about a real university: a calendar server, a library server, a grades server, a weather server... Every agent would need to know every server's address, and every team would solve routing, discovery and security on their own. 🤯
-
-    This is where an **MCP Gateway** helps. It's a single endpoint that sits in front of all your MCP servers and **federates** their tools: the agent connects to the gateway once and discovers the tools of every server registered behind it. Each server's tools get a prefix, so `create_event` from the calendar server becomes `calendar_create_event` (that's why the prompt above uses those names). OpenShift AI's platform already ships the gateway (as part of Red Hat Connectivity Link), we just need to create one for our environment.
-
-    Let's register two servers: your calendar, and the weather MCP server that is shared by everyone in the `ai501` namespace. Create the config:
+5. And the MCP Gateway, with the same servers you registered in your canopy environment. Create the config:
 
     ```bash
     mkdir /opt/app-root/src/genaiops-gitops/canopy/test/mcp-gateway
@@ -123,7 +152,7 @@ There are a few things we want to do, such as evaluating and observing the agent
         path: /mcp
     ```
 
-    Adding a new MCP server to the agent is now just another entry in this list - a Git commit, not a code change 🙌
+    The backend config above already points the agent at it (`mcp_url`), and the prompt uses the prefixed tool names.
 
 6. Push the changes to Git..because, you know, GitOps!
 
