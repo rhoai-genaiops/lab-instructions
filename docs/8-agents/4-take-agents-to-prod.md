@@ -43,7 +43,7 @@ There are a few things we want to do, such as evaluating and observing the agent
       model: llama32
       temperature: 0.1
       vector_db_id: latest
-      mcp_calendar_url: "http://canopy-mcp-calendar-mcp-server:8080/sse"
+      mcp_url: "http://mcp-gateway-data-science-gateway-class:8080/mcp"   # 👈 the MCP Gateway (see step 5)
       mlflow_prompt: student-assistant
       mlflow_prompt_version: latest
     ```
@@ -57,7 +57,7 @@ There are a few things we want to do, such as evaluating and observing the agent
     Your workflow:
 
     1. If student asks about their schedule ("What lectures do I have?"):
-      - Call get_upcoming_events
+      - Call calendar_get_upcoming_events
       - Show them the results
       - DONE (don't modify anything)
 
@@ -66,11 +66,13 @@ There are a few things we want to do, such as evaluating and observing the agent
       - If knowledge base has relevant information: answer their question with that information, DONE
       - If knowledge base has NO relevant information:
         a) Call find_professors_by_expertise to find an expert
-        b) Call get_events_by_date to check for scheduling conflicts
-        c) Call create_event to schedule a meeting with the professor at a free time
+        b) Call calendar_get_events_by_date to check for scheduling conflicts
+        c) Call calendar_create_event to schedule a meeting with the professor at a free time
         d) Tell the student you scheduled the meeting
 
-    When scheduling with create_event:
+    3. If student asks about the weather: call weather_getforecast with the latitude and longitude of the place.
+
+    When scheduling with calendar_create_event:
     - Pick a reasonable time that's free (check with get_events_by_date first)
     - Use these parameters: name, category, level, start_time, end_time, content
     - Do NOT include sid, status, or creation_time
@@ -94,19 +96,50 @@ There are a few things we want to do, such as evaluating and observing the agent
   fullnameOverride: canopy-mcp-calendar
   ```
 
-5. Push the changes to Git..because, you know, GitOps!
+5. One more thing before we push. Right now our agent talks to a single MCP server. But think about a real university: a calendar server, a library server, a grades server, a weather server... Every agent would need to know every server's address, and every team would solve routing, discovery and security on their own. 🤯
+
+    This is where an **MCP Gateway** helps. It's a single endpoint that sits in front of all your MCP servers and **federates** their tools: the agent connects to the gateway once and discovers the tools of every server registered behind it. Each server's tools get a prefix, so `create_event` from the calendar server becomes `calendar_create_event` (that's why the prompt above uses those names). OpenShift AI's platform already ships the gateway (as part of Red Hat Connectivity Link), we just need to create one for our environment.
+
+    Let's register two servers: your calendar, and the weather MCP server that is shared by everyone in the `ai501` namespace. Create the config:
+
+    ```bash
+    mkdir /opt/app-root/src/genaiops-gitops/canopy/test/mcp-gateway
+    touch /opt/app-root/src/genaiops-gitops/canopy/test/mcp-gateway/config.yaml
+    ```
+
+    ```yaml
+    chart_path: charts/mcp-gateway
+    servers:
+      - name: calendar
+        prefix: calendar_
+        service: canopy-mcp-calendar-mcp-server
+        port: 8080
+        path: /mcp
+      - name: weather
+        prefix: weather_
+        service: mcp-weather
+        namespace: ai501
+        port: 80
+        path: /mcp
+    ```
+
+    Adding a new MCP server to the agent is now just another entry in this list - a Git commit, not a code change 🙌
+
+6. Push the changes to Git..because, you know, GitOps!
 
   ```bash
     cd /opt/app-root/src/genaiops-gitops/canopy/
     git pull
     git add .
-    git commit -m "📆 Agent feature and Calendar MCP added 📆"
+    git commit -m "📆 Agent feature, Calendar MCP and MCP Gateway added 📆"
     git push
   ```
 
-6. Open the Canopy UI, change to the Student Assistant on the left side and ask `I need help understanding quantum chromodynamics.`.  
+7. Open the Canopy UI, change to the Student Assistant on the left side and ask `I need help understanding quantum chromodynamics.`.  
     The agent should try to find the information, fail, and then find a professor to help you and schedule a call with them.  
 
     If you don't have the Canopy open any longer, you can find it here: [https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN>](https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN>)
 
     ![ask-canopy.png](images/ask-canopy.png)
+
+    Then try something only the weather server can answer, like `What is the weather forecast in Raleigh, North Carolina?`. Your agent got a brand new tool without a single line of code changing 🌦️

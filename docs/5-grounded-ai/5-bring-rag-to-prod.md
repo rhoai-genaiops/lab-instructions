@@ -78,13 +78,13 @@ In production, there are several components that need embeddings:
 - the **ingestion pipeline** embeds every chunk of every new document before storing it in Milvus
 - the **Canopy backend** embeds every user question before searching Milvus for the closest chunks
 
-They must use **exactly the same model** — vectors from different models live in different "spaces" and can't be compared. So rather than letting each component download and run its own copy, the platform **serves the embedding model once**, just like our LLMs. Your cluster admin already deployed `all-MiniLM-L6-v2` from the Red Hat AI model catalog as an `LLMInferenceService` in the `ai501` namespace. Every component calls it through the same OpenAI-compatible API:
+They must use **exactly the same model** — vectors from different models live in different "spaces" and can't be compared. So rather than letting each component download and run its own copy, the platform **serves the embedding model once**, just like our LLMs. There is already `all-MiniLM-L6-v2` deployed from the [Red Hat AI model catalog](https://rh-ai.<CLUSTER_DOMAIN>/ai-hub/models/catalog/other_models/RedHatAI%252Fall-MiniLM-L6-v2/overview) as an `LLMInferenceService` in the `ai501` namespace. Every component calls it through the same OpenAI-compatible API:
 
 ```
 https://all-minilm-l6-v2-kserve-workload-svc.ai501.svc.cluster.local:8000/v1/embeddings
 ```
 
-Same model as in your notebooks, so nothing changes in the results — but nobody needs to bundle the model anymore, and upgrading it becomes a platform change instead of a code change in every app.
+Same model as in your notebooks, so nothing changes in the results but also nobody needs to bundle the model anymore like we did with the notebook.
 
 # Try the production flow in a notebook
 
