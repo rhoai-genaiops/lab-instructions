@@ -1,48 +1,52 @@
 # 🔄 Update Canopy to Use On-Prem Models
 
-Now that we have a model running locally, it's time to connect it to our application stack. This involves two steps: updating Llama Stack to point to the new model endpoint, and verifying Canopy works with the on-prem setup.
+Now that we have a model running locally, it's time to connect Canopy to it. Canopy's backend talks to models through the OpenAI-compatible API, so switching to TinyLlama is just a matter of changing the endpoint and the model name in its configuration. And since our guardrails sit between the backend and the model, we'll point them to TinyLlama as well.
 
-## 🦙 Update Llama Stack Configuration
+## 🌳 Point Canopy to TinyLlama
 
-1. Navigate to **OpenShift Console** → **Helm** → **Releases** and find your `llama-stack-operator-instance` release in the `<USER_NAME>-canopy` project.
-
-2. Click on the release and select **Upgrade**.
-
-    ![tiny-llama-upgrade.png](./images/tiny-llama-upgrade.png)
-
-3. Let's add your newly deployed on-prem TinyLlama as another model endpoint to your Llama Stack. That way, you'd be able to access both cloud model Llama 3.2 3B and TinyLlama via Llama Stack. 
-
-    In the Form view, add the TinyLlama endpoint to the Llama Stack configuration under `models` by clicking **Add models**:
-
-    - **Model Name**: `tinyllama`
-    - **Model URL**: `http://tinyllama-predictor:8080/v1`
-    - **Token**: (leave it empty)
-
-4. Click **Upgrade** to apply the changes.
-
-    ![tiny-llama-upgrade2.png](./images/tiny-llama-upgrade2.png)
-
-5. Now we can point the `backend` to TinyLlama for summarization use case (and lower the `max_token` because TinyLlama can't handle as much as previous 😅). So find `canopy-backend` under **OpenShift Console** → **Helm** → **Releases** 
+1. Find `canopy-backend` under **OpenShift Console** → **Helm** → **Releases** in the `<USER_NAME>-canopy` project and select **Upgrade**.
 
     ![tiny-backend-upgrade.png](./images/tiny-backend-upgrade.png)
 
-6.  Let's first evaluate the summarization use case with the new model. Add these under `summarize`.
+2. Let's evaluate the summarization use case with the new model. In the YAML view, update the `summarization` block (and lower `max_tokens` because TinyLlama can't handle as much as before 😅). The model lives in the same namespace as the backend, so its short service name is enough:
 
     ```yaml
     summarization:
       enabled: true
       mlflow_prompt_version: latest
       mlflow_prompt: summarization
-      endpoint: 'http://llama-stack-service:8321/v1'
-      model: vllm-tinyllama/tinyllama # 👈 UPDATE this ❗️❗️❗️
+      endpoint: 'http://tinyllama-predictor:8080/v1' # 👈 UPDATE this ❗️❗️❗️
+      model: tinyllama # 👈 UPDATE this ❗️❗️❗️
       max_tokens: 512 # 👈 ADD this ❗️❗️❗️
     ```
 
-7. Click **Upgrade** to apply the changes.
+    And since the chat goes through the guardrails, update the model name in the `shields` block too:
+
+    ```yaml
+    shields:
+      enabled: true
+      endpoint: http://canopy-guardrails/v1
+      model: tinyllama # 👈 UPDATE this ❗️❗️❗️
+      config: canopy-guardrails
+    ```
+
+3. Click **Upgrade** to apply the changes.
+
+4. Remember the flow from the Honor Code chapter: with guardrails on, the backend sends each chat message to NeMo Guardrails, and NeMo calls the model once the input rails pass. So NeMo needs to know about TinyLlama too. Find the `canopy-guardrails` release under **Helm** → **Releases**, select **Upgrade**, and in the YAML view set the model NeMo calls:
+
+    ```yaml
+    llm:
+      model: tinyllama # 👈 UPDATE this ❗️❗️❗️
+      baseUrl: http://tinyllama-predictor:8080/v1 # 👈 UPDATE this ❗️❗️❗️
+    ```
+
+    Leave the `judge` block as it is: the LLM judge behind the "self check input" rail keeps using Llama 3.2, which is much better at judging than TinyLlama.
+
+5. Click **Upgrade**. NeMo restarts with the new configuration in a few seconds.
 
 ### 🌳 Test Canopy with the New Model
 
-Once Llama Stack and backend are back up, let's verify it can communicate with the on-prem model.
+Once the backend and the guardrails are back up, let's verify Canopy can communicate with the on-prem model.
 
 1. Go to [Canopy UI](https://canopy-ui-<USER_NAME>-canopy.<CLUSTER_DOMAIN>) and test summarization. You can copy the text about Turkish tea from the previous chapters if you wish ☕️
 

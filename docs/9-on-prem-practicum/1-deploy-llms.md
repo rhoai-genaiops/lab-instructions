@@ -52,7 +52,7 @@ Perfect for getting started while you wait for GPU allocation!
 
 ## 🚀 How Do I Serve a Model?
 
-Serving a model means making it accessible via an API endpoint that applications—like Canopy or the Llama Stack Playground—can call. Instead of embedding the model directly in your application, you deploy it as a standalone service that responds to inference requests.
+Serving a model means making it accessible via an API endpoint that applications—like Canopy or the Gen AI Playground—can call. Instead of embedding the model directly in your application, you deploy it as a standalone service that responds to inference requests.
 
 In OpenShift AI, we use **KServe** with **vLLM** as the serving runtime to deploy models as containerized workloads. vLLM provides efficient inference with features like continuous batching and PagedAttention for optimized memory usage.
 
@@ -158,5 +158,5 @@ You should see a JSON response with the model's reply. The response time might b
 
 Maybe it's not super fast for your taste, but it works! And most importantly, your data never leaves your infrastructure.
 
-Now let's update Llama Stack and Canopy to use this new on-prem endpoint.
+Now let's update Canopy to use this new on-prem endpoint.
 

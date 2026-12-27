@@ -2,49 +2,55 @@
 
 Let's take our experiment environment from Tiny Llama and point it to the FP8 one. We'll go through the same steps.
 
-## 🦙 Update Llama Stack Configuration
+## 🌳 Point Canopy to the FP8 Model
 
-1. Navigate to **OpenShift Console** → **Helm** → **Releases** and find your `llama-stack-operator-instance` release in the `<USER_NAME>-canopy` project.
+The FP8 model is served in the shared `ai501` namespace, at:
 
-2. Click on the release and select **Upgrade**.
+```
+https://llama-32-fp8-kserve-workload-svc.ai501.svc.cluster.local:8000/v1
+```
 
-    ![fp8-llama-upgrade.png](./images/fp8-llama-upgrade.png)
-
-3. Add the quantized Llama 3.2 FP8 model as another model endpoint to your Llama Stack like you did with TinyLlama previously. That way, we'd be able to access cloud model, TinyLlama, and to this new model.
-    
-    In the Form view, add it under `models` by clicking `Add models`:
-
-    - **Model Name**: `llama32-fp8`
-    - **Model URL**: `http://llama-32-fp8-predictor.ai501.svc.cluster.local:8080/v1`
-    - **Token**: (leave it empty)
-
-4. Click **Upgrade** to apply the changes.
-
-    ![fp8-llama-upgrade2.png](./images/fp8-llama-upgrade2.png)
-
-5. Now let's point `backend` to this newly available model 😌 Find `canopy-backend` under **OpenShift Console** → **Helm** → **Releases** 
+1. Find `canopy-backend` under **OpenShift Console** → **Helm** → **Releases** in the `<USER_NAME>-canopy` project and select **Upgrade**.
 
     ![fp8-backend-upgrade.png](./images/fp8-backend-upgrade.png)
 
-6.  We need to change every `llama32` and/or `tinyllama` to `llama32-fp8`. And we can bump the `max_token` again. For `summarize`:
+2. In the YAML view, point `summarization` to the FP8 model. We can bump `max_tokens` again too:
 
     ```yaml
     summarization:
       enabled: true
       mlflow_prompt_version: latest
       mlflow_prompt: summarization
-      endpoint: 'http://llama-stack-service:8321/v1'
+      endpoint: 'https://llama-32-fp8-kserve-workload-svc.ai501.svc.cluster.local:8000/v1' # 👈 update this ❗️❗️❗️
+      model: llama32-fp8 # 👈 update this ❗️❗️❗️
       max_tokens: 2048 # 👈 update this ❗️❗️❗️
-      model: vllm-llama32-fp8/llama32-fp8 # 👈 update this ❗️❗️❗️
     ```
 
-7. Click **Upgrade** to apply the changes.
+    ..and the model name in the `shields` block:
+
+    ```yaml
+    shields:
+      enabled: true
+      endpoint: http://canopy-guardrails/v1
+      model: llama32-fp8 # 👈 update this ❗️❗️❗️
+      config: canopy-guardrails
+    ```
+
+3. Click **Upgrade** to apply the changes.
 
     ![fp8-backend-upgrade2.png](./images/fp8-backend-upgrade2.png)
 
+4. Just like with TinyLlama, point the guardrails to the new model as well. Upgrade the `canopy-guardrails` release and set:
+
+    ```yaml
+    llm:
+      model: llama32-fp8 # 👈 update this ❗️❗️❗️
+      baseUrl: https://llama-32-fp8-kserve-workload-svc.ai501.svc.cluster.local:8000/v1 # 👈 update this ❗️❗️❗️
+    ```
+
 ### 🌳 Test Canopy with the New Model
 
-Once Llama Stack and backend are running, let's verify it can communicate with the quantized model.
+Once the backend and the guardrails are running, let's verify Canopy can communicate with the quantized model.
 
 1. Go to [Canopy UI](https://canopy-ui-<USER_NAME>-canopy.<CLUSTER_DOMAIN>) and test summarization. You can copy the text about Turkish tea from the previous chapters if you wish ☕️
 
@@ -52,37 +58,22 @@ Once Llama Stack and backend are running, let's verify it can communicate with t
 
 ### Move Test and Prod to On Prem 🦙
 
-1. Let's first update Llama Stack configs. Go back to your workbench and open up `genaiops-gitops/canopy/test/ogx/config.yaml` for **test** and add new model name and model url:
-
-    ```yaml
-    ---
-    chart_path: charts/llama-stack-operator-instance
-    models:
-      - name: "llama32"
-        url: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
-      - name: "llama32-fp8"     # 👈 Add this ❗︎❗︎
-        url: "http://llama-32-fp8-predictor.ai501.svc.cluster.local:8080/v1" # 👈 Add this ❗︎❗︎
-    rag:
-      enabled: true
-      milvus:
-        service: "milvus-test"
-    ```
-
-2. Now let's update the `backend`. Open up `genaiops-gitops/canopy/test/backend/config.yaml` and change every `llama32` to `llama32-fp8`.
+1. Let's start with the `backend`. Open up `genaiops-gitops/canopy/test/backend/config.yaml` and point every feature to the FP8 model:
 
     ```yaml
     repo_url: https://gitea-gitea.<CLUSTER_DOMAIN>/<USER_NAME>/backend
     chart_path: chart
     summarization:
       enabled: true
-      model: vllm-llama32-fp8/llama32-fp8 # 👈 Update this  ❗︎❗︎
-      endpoint: "http://llama-stack-service:8321/v1"
+      endpoint: "https://llama-32-fp8-kserve-workload-svc.ai501.svc.cluster.local:8000/v1" # 👈 Update this  ❗︎❗︎
+      model: llama32-fp8 # 👈 Update this  ❗︎❗︎
       mlflow_prompt: summarization
       mlflow_prompt_version: latest
     information-search:
       enabled: true
-      endpoint: "http://llama-stack-service:8321/v1"
-      model: vllm-llama32-fp8/llama32-fp8 # 👈 Update this  ❗︎❗︎
+      endpoint: "https://llama-32-fp8-kserve-workload-svc.ai501.svc.cluster.local:8000/v1" # 👈 Update this  ❗︎❗︎
+      model: llama32-fp8 # 👈 Update this  ❗︎❗︎
+      milvus_uri: "http://milvus-test:19530"
       vector_db_id: genaiops_2026_09_30_10_24
       mlflow_prompt: information-search
       mlflow_prompt_version: latest
@@ -90,19 +81,32 @@ Once Llama Stack and backend are running, let's verify it can communicate with t
       enabled: false
     ab_testing:
       enabled: false
-    shields: 
+    shields:
       enabled: true
       endpoint: http://canopy-guardrails/v1
-      model: llama32
+      model: llama32-fp8 # 👈 Update this  ❗︎❗︎
       config: canopy-guardrails
-    student-assistant: 
+    student-assistant:
       enabled: true
-      model: vllm-llama32-fp8/llama32-fp8 # 👈 Update this  ❗︎❗︎
+      endpoint: "https://llama-32-fp8-kserve-workload-svc.ai501.svc.cluster.local:8000/v1" # 👈 Update this  ❗︎❗︎
+      model: llama32-fp8 # 👈 Update this  ❗︎❗︎
       temperature: 0.1
       vector_db_id: latest
-      mcp_calendar_url: "http://canopy-mcp-calendar-mcp-server:8080/sse"
+      mcp_url: "http://mcp-gateway-data-science-gateway-class:8080/mcp"
       mlflow_prompt: student-assistant
       mlflow_prompt_version: latest
+    ```
+
+    Keep your own `vector_db_id` values, they were set by your ingestion pipeline.
+
+2. And the guardrails of the test environment. Open up `genaiops-gitops/canopy/test/nemo-guardrails-orchestrator/config.yaml` and add the model NeMo calls:
+
+    ```yaml
+    ---
+    chart_path: charts/nemo-guardrails-orchestrator
+    llm:     # 👈 Add this ❗︎❗︎
+      model: llama32-fp8
+      baseUrl: https://llama-32-fp8-kserve-workload-svc.ai501.svc.cluster.local:8000/v1
     ```
 
 3. Push the changes:
