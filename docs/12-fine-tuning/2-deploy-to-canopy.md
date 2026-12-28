@@ -178,7 +178,7 @@ Let's get this Socratic tutor fully set up in Canopy!
     model: vllm-Llama-3.2-3B-Instruct-FP8/Llama-3.2-3B-Instruct-FP8 
     temperature: 0.1
     vector_db_id: latest
-    mcp_calendar_url: "http://canopy-mcp-calendar-mcp-server:8080/sse"
+    mcp_calendar_url: "http://canopy-calendar-mcp-server:8080/sse"
     mlflow_prompt: student-assistant
     mlflow_prompt_version: latest     
   socratic-tutor:    # 👈 Add this ❗︎❗︎

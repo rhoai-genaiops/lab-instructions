@@ -16,7 +16,13 @@ Now that you've seen how a tool works in practice, let's scale it up!
 
 **MCP (Model Context Protocol) servers** are collections of tools that can be called either remotely or locally. Instead of defining tools one-by-one, MCP servers provide entire suites of functionality - like a toolbox instead of a single tool.
 
-Before we can use an MCP server, we need to deploy one, let's start with that!
+Redwood Digital University already has a calendar system that students and professors use every day to keep track of lectures, labs and office hours. It would be great if Canopy could work with it too: check a student's schedule, find a free slot, book a meeting with a professor... For that, the calendar needs an MCP server.
+
+The good news: the calendar team has already built one and published it in the **MCP catalog** of OpenShift AI, the place where teams share MCP servers so others can deploy them with a few clicks. So the calendar team owns the MCP server (they know their API best), and we, the Canopy team, deploy our own instance of it next to our app and integrate it.
+
+### Deploy the calendar system
+
+First, let's get the calendar system itself (the calendar API and its website) running in our experimentation environment.
 
 1. Go to the OpenShift UI -> Helm -> Releases as before and click Create Helm Release.
 
@@ -27,7 +33,14 @@ Before we can use an MCP server, we need to deploy one, let's start with that!
 
     ![helm-calender.png](./images/helm-calender.png)
 
-3. You don't need to change anything here so just click `Create` right away.
+3. Switch to the YAML view and turn off the chart's MCP server, because we'll deploy it from the MCP catalog in a minute:
+
+    ```yaml
+    calendarMcpServer:
+      enabled: false
+    ```
+
+    Then click `Create`.
 
     ![helm-calender-2.png](./images/helm-calender-2.png)
 
@@ -38,6 +51,35 @@ Before we can use an MCP server, we need to deploy one, let's start with that!
     You should see something like this:
 
     ![calender-app.png](./images/calender-app.png)
+
+### Deploy the calendar MCP server from the MCP catalog
+
+1. Go to the OpenShift AI dashboard and open **MCP servers** in the left menu. On the **Catalog** tab you'll find the MCP servers published by Red Hat, partners, the community, and our own university under **AI501 MCP Servers**.
+
+2. Click on **Redwood Calendar MCP Server**. Take a moment to look around: the details page lists the tools the server exposes (`get_upcoming_events`, `create_event`...), which ones only read and which ones change data, the image, and the configuration the server needs.
+
+3. Click **Deploy** and fill in the form:
+
+    - **Deployment name:** `canopy-calendar-mcp-server`
+    - **Project:** `<USER_NAME>-canopy`
+    - **YAML configuration:** the catalog prefilled the port and the path. Add the two environment variables the server needs: where the calendar API is (the Service of the calendar system you just deployed), and which transports to serve (`both` = Streamable HTTP on `/mcp` and SSE on `/sse`):
+
+        ```yaml
+        config:
+          port: 8080
+          path: /mcp
+          env:
+            - name: CALENDAR_API_BASE_URL
+              value: http://canopy-mcp-calendar-api:8000
+            - name: MCP_TRANSPORT
+              value: both
+        ```
+
+    ..and hit **Deploy**.
+
+4. Switch to the **Deployed** tab and select your `<USER_NAME>-canopy` project. After a few seconds your calendar MCP server shows up as **Ready**. Behind the scenes, OpenShift AI's MCP lifecycle operator created the Deployment and the Service for you, and even did an MCP handshake with the server to make sure it really speaks MCP 🤝
+
+    Your MCP server is now reachable inside your project at `http://canopy-calendar-mcp-server:8080`.
 
 5. Go to your workbench and open up the notebook **`experiments/8-agents/2-mcp-servers.ipynb`** to see how to use the MCP server and its tools. When you are done, come back here for more!
 

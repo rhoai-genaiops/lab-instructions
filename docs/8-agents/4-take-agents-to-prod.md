@@ -19,7 +19,7 @@ Let's try it in our experimentation environment first.
     servers:
       - name: calendar
         prefix: calendar_
-        service: canopy-mcp-calendar-mcp-server
+        service: canopy-calendar-mcp-server
         port: 8080
         path: /mcp
       - name: weather
@@ -112,36 +112,45 @@ Adding a new MCP server to the agent is now just another entry in this list. Let
     ```
 
 
-4. Deploy calendar API for your test environment via GitOps as well so that you can freely continue iterating on your experiment environment while further evaluation tests can happen in the test environment before taking the current setup to production. 
-
-  But this time, let's deploy it via GitOps! Create `calendar-mcp` folder under `/opt/app-root/src/genaiops-gitops/canopy/test` , then create `config.yaml` file, or simply run below command:
-
-  ```bash
-   mkdir /opt/app-root/src/genaiops-gitops/canopy/test/calendar-mcp
-   touch /opt/app-root/src/genaiops-gitops/canopy/test/calendar-mcp/config.yaml
-  ```
-
-  And add the following config that points to the related helm chart:
-
-  ```yaml
-  repo_url: https://github.com/rhoai-genaiops/mcp.git
-  chart_path: mcp-calendar-app/helm
-  fullnameOverride: canopy-mcp-calendar
-  ```
-
-5. And the MCP Gateway, with the same servers you registered in your canopy environment. Create the config:
+4. Now the calendar system and its MCP server. We want our own instances in test and prod, so we can keep experimenting in our canopy environment while evaluations run in test, and production stays untouched. In canopy you deployed the calendar app with Helm and the MCP server from the catalog; for test and prod we put both into Git as one Argo CD application. Create the folders:
 
     ```bash
-    mkdir /opt/app-root/src/genaiops-gitops/canopy/test/mcp-gateway
-    touch /opt/app-root/src/genaiops-gitops/canopy/test/mcp-gateway/config.yaml
+    mkdir -p /opt/app-root/src/genaiops-gitops/canopy/test/calendar-mcp
+    touch /opt/app-root/src/genaiops-gitops/canopy/test/calendar-mcp/config.yaml
+    mkdir -p /opt/app-root/src/genaiops-gitops/canopy/prod/calendar-mcp
+    touch /opt/app-root/src/genaiops-gitops/canopy/prod/calendar-mcp/config.yaml
     ```
+
+    And add the following to both `config.yaml` files:
+
+    ```yaml
+    repo_url: https://github.com/rhoai-genaiops/mcp.git
+    chart_path: mcp-calendar-app/helm
+    fullnameOverride: canopy-mcp-calendar
+    calendarMcpServer:
+      enabled: true                       # 👈 this time the chart deploys the MCP server too
+      name: canopy-calendar-mcp-server
+    ```
+
+    With `calendarMcpServer.enabled: true` the chart creates the very same `MCPServer` resource you created from the catalog (same image, same configuration, same name), just from Git instead of a click. That's why it will show up in the OpenShift AI dashboard under **MCP servers > Deployed** for your test and prod projects too.
+
+5. And the MCP Gateway, with the same servers you registered in your canopy environment. Create the folders:
+
+    ```bash
+    mkdir -p /opt/app-root/src/genaiops-gitops/canopy/test/mcp-gateway
+    touch /opt/app-root/src/genaiops-gitops/canopy/test/mcp-gateway/config.yaml
+    mkdir -p /opt/app-root/src/genaiops-gitops/canopy/prod/mcp-gateway
+    touch /opt/app-root/src/genaiops-gitops/canopy/prod/mcp-gateway/config.yaml
+    ```
+
+    And add this to both `config.yaml` files:
 
     ```yaml
     chart_path: charts/mcp-gateway
     servers:
       - name: calendar
         prefix: calendar_
-        service: canopy-mcp-calendar-mcp-server
+        service: canopy-calendar-mcp-server
         port: 8080
         path: /mcp
       - name: weather
@@ -152,7 +161,7 @@ Adding a new MCP server to the agent is now just another entry in this list. Let
         path: /mcp
     ```
 
-    The backend config above already points the agent at it (`mcp_url`), and the prompt uses the prefixed tool names.
+    The backend config above already points the agent at it (`mcp_url`), and the prompt uses the prefixed tool names. We only change the backend in test for now; production gets the agent once it passes the evaluations in the next section.
 
 6. Push the changes to Git..because, you know, GitOps!
 
