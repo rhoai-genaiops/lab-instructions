@@ -102,7 +102,7 @@ Time to run yet another pipeline!
 
    ![import-pipeline](images/import-pipeline.png)
 
-4. Give the pipeline a good name, like `Document Ingestion`, and upload the yaml file you just downloaded.
+4. Give the pipeline a good name, like `document-ingestion`, and upload the yaml file you just downloaded. (Lowercase letters, numbers and dashes only: the pipeline server in OpenShift AI 3.6 turns the name into a Kubernetes resource name.)
 
    ![imported-pipeline.png](./images/imported-pipeline.png)
 
