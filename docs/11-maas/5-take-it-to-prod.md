@@ -8,14 +8,14 @@ Sealed Secrets allows us to _seal_ Kubernetes secrets by using a utility called 
 
 ### Sealed Secrets in action
 
-We are going to create a sealed secret that contains our API key, and let Sealed Secrets application to turn it into a regular OpenShift secret in our namespace. Then, Llama Stack can read the API Key from that secret and use it. 
+We are going to create a sealed secret that contains Canopy's API key for the test environment, and let the Sealed Secrets controller turn it into a regular OpenShift Secret in our test namespace. Then the Canopy backend reads the key from that Secret, just like it did in the experimentation environment.
 
 In order to do that, we need to give what is the secret that it needs to seal:
 
-1. Go back to your workbench and first expose your API Key to a variable:
-   
+1. First, a new key: test is a different environment, so it gets its own key. Create one called `canopy-test` on the [API keys and subscriptions page](https://rh-ai.<CLUSTER_DOMAIN>/maas/keys-and-subs), with your `<USER_NAME>-canopy` subscription. Then go back to your workbench and expose it to a variable:
+
     ```bash
-    api_token="paste-your-key-from-MaaS-here"
+    api_token="paste-your-canopy-test-key-here"
     ```
 
     Then run the below command:
@@ -24,10 +24,10 @@ In order to do that, we need to give what is the secret that it needs to seal:
     cat << EOF > /tmp/test-api-token.yaml
     apiVersion: v1
     data:
-      api_token: "$(echo -n ${api_token} | base64 -w0)"
+      api_key: "$(echo -n ${api_token} | base64 -w0)"
     kind: Secret
     metadata:
-      name: llama-fp8-maas-token
+      name: canopy-maas-key
     EOF
     ```
 
@@ -64,23 +64,23 @@ In order to do that, we need to give what is the secret that it needs to seal:
     kind: SealedSecret
     metadata:
       creationTimestamp: null
-      name: llama-fp8-maas-token
+      name: canopy-maas-key
       namespace: <USER_NAME>-test
     spec:
       encryptedData:
-        api_token: AgAj3JQj+EP23pnzu...
+        api_key: AgAj3JQj+EP23pnzu...
     ...
     </code></pre></div>
 
 4. We want to grab the results of this sealing activity, in particular the `encryptedData` so we can add it to git. We have already written a <span style="color:blue;">[helper helm chart](https://github.com/redhat-cop/helm-charts/tree/master/charts/helper-sealed-secrets)</span> that can be used to add sealed secrets to our cluster in a repeatable way. We'll provide the `encryptedData` values to this chart in the next step.
 
     ```bash
-    cat /tmp/sealed-test-api-token.yaml| grep api_token
+    cat /tmp/sealed-test-api-token.yaml | grep api_key
     ```
 
     <div class="highlight" style="background: #f7f7f7">
     <pre><code class="language-yaml">
-        api_token: AgAj3JQj+EP23pnzu...
+        api_key: AgAj3JQj+EP23pnzu...
     </code></pre></div>
 
 5. Open up `genaiops-gitops/canopy/test` and create a folder called `sealed-secrets`, and a `config.yaml` file under it.
@@ -105,13 +105,13 @@ In order to do that, we need to give what is the secret that it needs to seal:
     ```yaml
     secrets:
       # Additional secrets can be added to this list when necessary
-      - name: llama-fp8-maas-token
+      - name: canopy-maas-key
         type: Opaque
         data:
-          api_token: AgAj3JQj+EP23pnzu...
+          api_key: AgAj3JQj+EP23pnzu...
     ```
 
-6. Let's push these changes and make sure the API key is in the test environment before we ask Llama Stack to consume it from there.
+7. Let's push these changes and make sure the API key is in the test environment before we ask the backend to use it.
 
   ```bash
     cd /opt/app-root/src/genaiops-gitops
@@ -121,49 +121,35 @@ In order to do that, we need to give what is the secret that it needs to seal:
     git push
     ```
 
-### 👩‍🏫 Update Canopy 
+8. Check that the Secret arrived in your test namespace (the controller decrypted it for you):
 
-Well, test first. 
-
-1. Open `genaiops-gitops/canopy/test/ogx/config.yaml` and let Llama Stack know where to get the API token. Also, we need to provide the model name and the endpoint URL we get from LiteMaaS. Update it by adding the model to the list:
-
-    ```yaml
-    ---
-    chart_path: charts/llama-stack-operator-instance
-    models:
-      - name: "llama32"
-        url: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
-      - name: "llama32-fp8"   
-        url: "http://llama-32-fp8-predictor.ai501.svc.cluster.local:8080/v1" 
-      - name: "Llama-3.2-3B-Instruct-FP8"     # 👈 ADD THIS ❗︎❗︎
-        url: "https://litemaas-litellm-<USER_NAME>-maas.<CLUSTER_DOMAIN>/v1" # 👈 ADD THIS ❗︎❗︎❗︎❗︎
-    rag:                  
-      enabled: true
-    mcp:                
-      enabled: true 
-    sealed_secrets:  # 👈 ADD THIS ❗︎❗︎❗︎❗︎
-      enabled: true    # 👈 ADD THIS ❗︎❗︎❗︎❗︎
-      secretName: llama-fp8-maas-token  # 👈 ADD THIS ❗︎❗︎❗︎❗︎
+    ```bash
+    oc get secret canopy-maas-key -n <USER_NAME>-test
     ```
 
-  Yes, you are very right to think _why we are pushing an API key to Git? I don't think this is right!_, and we totally agree with you. We'll come to secret management conversation, promise!
+### 👩‍🏫 Update Canopy
 
+Well, test first.
 
-3. Now let's update the `backend`. Open up `genaiops-gitops/canopy/test/backend/config.yaml` and change every `llama32-fp8` to `Llama-3.2-3B-Instruct-FP8` from MaaS (same model, just exposed through the MaaS gateway).
+1. Open `genaiops-gitops/canopy/test/backend/config.yaml`. Add the `modelApiKey` block and point the features at MaaS, with the MaaS model IDs. Keep your own `vector_db_id` values and the rest of your file as it is:
 
     ```yaml
     repo_url: https://gitea-gitea.<CLUSTER_DOMAIN>/<USER_NAME>/backend
     chart_path: chart
+    modelApiKey:                  # 👈 add this block ❗️❗️❗️
+      secretName: canopy-maas-key
+      key: api_key
     summarization:
       enabled: true
-      model: vllm-Llama-3.2-3B-Instruct-FP8/Llama-3.2-3B-Instruct-FP8 # 👈 Update this  ❗︎❗︎
-      endpoint: "http://llama-stack-service:8321/v1"
+      endpoint: "https://maas.<CLUSTER_DOMAIN>/v1"          # 👈 update this ❗️❗️❗️
+      model: publishers/ai501/models/llama32-fp8            # 👈 update this ❗️❗️❗️
       mlflow_prompt: summarization
       mlflow_prompt_version: latest
     information-search:
       enabled: true
-      endpoint: "http://llama-stack-service:8321/v1"
-      model: vllm-Llama-3.2-3B-Instruct-FP8/Llama-3.2-3B-Instruct-FP8 # 👈 Update this  ❗︎❗︎
+      endpoint: "https://maas.<CLUSTER_DOMAIN>/v1"          # 👈 update this ❗️❗️❗️
+      model: publishers/ai501/models/llama32-fp8            # 👈 update this ❗️❗️❗️
+      milvus_uri: "http://milvus-test:19530"
       vector_db_id: genaiops_2026_09_30_10_24
       mlflow_prompt: information-search
       mlflow_prompt_version: latest
@@ -171,35 +157,38 @@ Well, test first.
       enabled: false
     ab_testing:
       enabled: false
-    guardrails: 
+    guardrails:
       enabled: true
       endpoint: http://canopy-guardrails/v1
-      model: llama32
+      model: llama32-fp8
       config: canopy-guardrails
-    student-assistant: 
+    student-assistant:
       enabled: true
-      model: vllm-Llama-3.2-3B-Instruct-FP8/Llama-3.2-3B-Instruct-FP8 # 👈 Update this  ❗︎❗︎
+      endpoint: "https://maas.<CLUSTER_DOMAIN>/v1"          # 👈 update this ❗️❗️❗️
+      model: publishers/ai501/models/llama32-fp8            # 👈 update this ❗️❗️❗️
       temperature: 0.1
       vector_db_id: latest
-      mcp_calendar_url: "http://canopy-calendar-mcp-server:8080/sse"
+      mcp_url: "http://mcp-gateway-data-science-gateway-class:8080/mcp"
       mlflow_prompt: student-assistant
-      mlflow_prompt_version: latest        
+      mlflow_prompt_version: latest
     ```
 
-4. Now let's push the changes:
+2. Now let's push the changes:
 
     ```bash
     cd /opt/app-root/src/genaiops-gitops
     git pull
     git add .
-    git commit -m "🎄 Add FP8 from MaaS 🎄"
+    git commit -m "🎄 Canopy test goes through MaaS 🎄"
     git push
     ```
 
-    Do you remember what happens when we make a change in the backend? Yes! Evaluation pipeline kicks off! Navigate to OpenShift console > Pipelines > Pipeline Runs under `<USER_NAME>-toolings` namespace and observe the evaluations. 
+    Do you remember what happens when we make a change in the backend? Yes! Evaluation pipeline kicks off! Navigate to OpenShift console > Pipelines > Pipeline Runs under `<USER_NAME>-toolings` namespace and observe the evaluations.
 
-5. If you wish, you can follow the same steps for **prod** files to move production Canopy to MaaS as well!
+3. Open the [Canopy UI in test](https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN>) and give the Student Assistant a spin.
+
+4. If you wish, you can follow the same steps for **prod**: a `canopy-prod` key, a sealed secret sealed for `<USER_NAME>-prod`, and the same backend changes in `canopy/prod`.
 
 ---
 
-**What we just did:** We practiced secure GitOps by using Sealed Secrets to safely store our API token in Git — encrypted so only the cluster can decrypt it. Then, by updating the backend configuration to point to the MaaS-served model (`Llama-3.2-3B-Instruct-FP8`), we seamlessly switched our application to consume the model through the LiteLLM gateway — without changing any application code. The push to Git automatically triggered the evaluation pipeline, ensuring our model swap is validated before deployment. This is GitOps done right: everything in Git, secrets included, but protected.
+**What we just did:** We practiced secure GitOps by using Sealed Secrets to safely store Canopy's API key in Git, encrypted so only the cluster can decrypt it. Then, by pointing the backend at the MaaS endpoint and model IDs, we switched Canopy to consume the shared models through the MaaS gateway, with its own key and inside its own token budget, without changing any application code. The push to Git triggered the evaluation pipeline, so the switch is validated before it goes any further. This is GitOps done right: everything in Git, secrets included, but protected.

@@ -14,10 +14,10 @@ This module is unique because different people care about different aspects of M
 
 | Persona | Emoji | They Care About... | Primary Lessons |
 |---------|-------|-------------------|-----------------|
-| **The Owner** | 🎩 | Cost, efficiency, ROI, "Why are we spending so much on GPUs?" | 1, 5 |
-| **The AI Engineer** | 🔧 | Infrastructure, deployment, "How do we set this up right?" | 2 |
-| **The Service Admin** | 👩‍💼 | User management, configuration, "Who needs access to what?" | 3, 5 |
-| **The Consumer** | 👤 | API access, building apps, "Just give me an endpoint!" | 4, 6 |
+| **The Owner** | 🎩 | Cost, efficiency, ROI, "Why are we spending so much on GPUs?" | 1 |
+| **The AI Engineer** | 🔧 | Publishing models once for everyone, "How do we set this up right?" | 2 |
+| **The Service Admin** | 👩‍💼 | Governance: who may use which model, and how much | 3 |
+| **The Consumer** | 👤 | API access, building apps, "Just give me an endpoint!" | 4, 5 |
 
 As you go through each lesson, you'll "wear different hats" to understand MaaS from multiple perspectives. By the end, you'll appreciate why each role matters — and maybe even realize which hat fits you best! 🎭
 
@@ -38,26 +38,26 @@ The goal is:
 By the end of this module, you will be able to:
 
 * **Explain** why MaaS is essential for scaling AI adoption in organizations
-* **Deploy** LiteMaaS on OpenShift using GitOps principles
-* **Configure** user roles, model access, and budgets as a service administrator
+* **Describe** how OpenShift AI publishes a model as a service and governs access to it
+* **Govern** model access with a subscription and a token budget, the GitOps way
 * **Consume** AI models through API keys and the OpenAI-compatible interface
-* **Monitor** usage, track costs, and implement chargeback models
-* **Integrate** existing applications (like Canopy!) with a MaaS backend
+* **Observe** what happens when a budget runs out
+* **Integrate** an existing application (Canopy!) with Models-as-a-Service, and keep its API key safe in Git
 
 ---
 
 # 🔨 Tools Used in This Module
 
-* **LiteMaaS** — A lightweight, Open Source, Models-as-a-Service proof-of-concept application 
-  * React + PatternFly 6 frontend for beautiful, accessible UIs
-  * Fastify + PostgreSQL backend for robust API management
-  * LiteLLM integration for OpenAI-compatible API proxy
-  * OAuth2/JWT authentication with OpenShift integration
+* **Models-as-a-Service (MaaS) in OpenShift AI** — publishes models once and serves many teams through one gateway
+  * **MaaS gateway** (Gateway API) — one OpenAI-compatible endpoint for every published model: `https://maas.<CLUSTER_DOMAIN>/v1`
+  * **Red Hat Connectivity Link** — Authorino checks every API key, Limitador enforces the token budgets
+  * **MaaS API** — creates and revokes API keys, lists your models and subscriptions
+  * **Governance resources** — `MaaSModelRef` (publish a model), `MaaSAuthPolicy` (who may use it), `MaaSSubscription` (how many tokens)
 
-* **LiteLLM** — An OpenAI-compatible proxy that provides a unified API across different model backends
+* **OpenShift AI dashboard** — the API keys and subscriptions page for consumers
 
-* **PostgreSQL** — Database for storing users, API keys, usage data, and audit logs
+* **Argo CD** — you request your subscription through Git, like everything else in this course
 
-* **OpenShift OAuth** — Enterprise authentication integration for seamless user onboarding
+* **Sealed Secrets** — keeps the API key encrypted in Git
 
-* **Your favorite HTTP client** — curl, Postman, or Python requests to make API calls
+* **Your favorite HTTP client** — curl, or the OpenAI Python SDK
