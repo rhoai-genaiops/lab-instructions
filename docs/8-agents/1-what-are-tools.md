@@ -18,7 +18,7 @@ Now that you've seen how a tool works in practice, let's scale it up!
 
 Redwood Digital University already has a calendar system that students and professors use every day to keep track of lectures, labs and office hours. It would be great if Canopy could work with it too: check a student's schedule, find a free slot, book a meeting with a professor... For that, the calendar needs an MCP server.
 
-The good news: the calendar team has already built one and published it in the **MCP catalog** of OpenShift AI, the place where teams share MCP servers so others can deploy them with a few clicks. So the calendar team owns the MCP server (they know their API best), and we, the Canopy team, deploy our own instance of it next to our app and integrate it.
+The good news: University IT, who run the calendar system, have already built one and published it in the **MCP catalog** of OpenShift AI, the place where teams share MCP servers so others can deploy them with a few clicks. So University IT owns the MCP server (they know their API best), and we, the Canopy team, deploy our own instance of it next to our app and integrate it.
 
 ### Deploy the calendar system
 
