@@ -34,7 +34,7 @@ The key insight: the MCP server never sees passwords. It only validates tokens i
 
 ## Try It Out
 
-Open the notebook `8-agents/5-mcp-servers-auth.ipynb` in your workbench to see OAuth in action.
+Open the notebook `8-agents/6-mcp-servers-auth.ipynb` in your workbench to see OAuth in action.
 
 ## Key Takeaways
 

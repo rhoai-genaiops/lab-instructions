@@ -1,13 +1,13 @@
 # Take Agents to Prod
 
 Now that we have our new fresh agent, let's take it to production!  
-There are a few things we want to do, such as evaluating and observing the agent, but let's start with adding in the feature flag to enable it in the backend.
+There are a few things we want to do, such as evaluating and observing the agent, but we need to start first enabling the agentic capabilities in the backend. And actually, right before that, there is one more capability we would like to introduce.
 
 ## 🌉 Many MCP Servers, One Endpoint: MCP Gateway
 
-Right now our agent talks to a single MCP server, and it knows that server's address. But think about a real university: a calendar server, a library server, a grades server, a weather server... Every agent would need to know every server's address, and every team would solve routing, discovery and security on their own. 🤯
+Right now our agent talks to a single MCP server, and it knows that server's address. But think about all the other university applications we would like to connect Canopy: a calendar server, a library server, a grades server, a weather server... Every agent would need to know every server's address, and every team would solve routing, discovery and security on their own. 🤯
 
-An **MCP Gateway** fixes that. It's a single endpoint that sits in front of all your MCP servers and **federates** their tools: the agent connects to the gateway once and discovers the tools of every server registered behind it. Each server's tools get a prefix, so `create_event` from the calendar server becomes `calendar_create_event`, and tools from different servers never clash. OpenShift AI's platform already ships the gateway (as part of Red Hat Connectivity Link), so we only need to create one for our environment and tell it which servers to federate.
+An **MCP Gateway** fixes that. It's a single endpoint that sits in front of all your MCP servers and **federates** their tools: your agent connects to the gateway once and discovers the tools of every server registered behind it. Each server's tools get a prefix, so `create_event` from the calendar server becomes `calendar_create_event`, and tools from different servers never clash. OpenShift AI's platform already ships the gateway capability, so we only need to create one for our environment and tell it which servers to federate.
 
 Let's try it in our experimentation environment first.
 
@@ -32,7 +32,7 @@ Let's try it in our experimentation environment first.
 
     ..and hit **Create**. Within a minute you'll see two new pods in the Topology view: the gateway itself (Envoy) and the broker that keeps the federated tool list.
 
-3. Go back to your workbench and continue with the last section of **`experiments/8-agents/4-langgraph-agents.ipynb`**, *Many servers, one endpoint*. You'll point the same agent at the gateway, and it will discover the weather tools without a single line of agent code changing 🌦️
+3. Go back to your workbench and open **`experiments/8-agents/5-mcp-gateway.ipynb`**. You'll point a LangGraph agent at the gateway, and it will discover the calendar and the weather tools through a single endpoint 🌦️
 
 Adding a new MCP server to the agent is now just another entry in this list. Let's take all of this to the test environment!
 

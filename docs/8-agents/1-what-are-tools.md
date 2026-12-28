@@ -70,7 +70,7 @@ First, let's get the calendar system itself (the calendar API and its website) r
 
     ..and hit **Deploy**.
 
-4. Switch to the **Deployed** tab and select your `<USER_NAME>-canopy` project. After a few seconds your calendar MCP server shows up as **Ready**. Behind the scenes, OpenShift AI's MCP lifecycle operator created the Deployment and the Service for you, and even did an MCP handshake with the server to make sure it really speaks MCP 🤝
+4. Switch to the **Deployed** tab and select your `<USER_NAME>-canopy` project. After a few seconds your calendar MCP server shows up as **Available**. Behind the scenes, OpenShift AI's MCP lifecycle operator created the Deployment and the Service for you, and even did an MCP handshake with the server to make sure it really speaks MCP 🤝
 
     Your MCP server is now reachable inside your project at `http://canopy-calendar-mcp-server:8080`.
 
