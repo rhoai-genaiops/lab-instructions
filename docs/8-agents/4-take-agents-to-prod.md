@@ -36,7 +36,7 @@ Let's try it in our experimentation environment first.
 
 Adding a new MCP server to the agent is now just another entry in this list.
 
-The gateway only federates **MCP servers**. The student assistant's own tools, `search_knowledge_base` and `find_professors_by_expertise`, are local tools: they live in the backend's code, next to Canopy's own knowledge base, and don't go through the gateway. The agent simply gets both: its local tools plus whatever the gateway federates.
+The gateway only federates **MCP servers**. The student assistant's own tools, `search_knowledge_base` and `find_professors_by_expertise`, are application-native tools: they're part of the backend's code, next to Canopy's own knowledge base, and don't go through the gateway. The agent simply gets both: its application-native tools plus whatever the gateway federates.
 
 Let's take all of this to the test environment!
 
