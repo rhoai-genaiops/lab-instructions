@@ -16,6 +16,7 @@
   * [💫 GenAI Application Evaluation](4-ready-to-scale-201/1-evaluate-genai-applications.md)
   * [🏃 Automate It with Kubeflow!](4-ready-to-scale-201/2-kubeflow-pipelines.md)
   * [🏃 Pipeline of Pipelines!](4-ready-to-scale-201/3-automate-with-tekton.md) 
+  * [🤓 Extra Credit - Benchmarks with EvalHub](4-ready-to-scale-201/4-extra-credit-evalhub.md)
 * [The Library](5-grounded-ai/README.md)
   * [RAG 101](5-grounded-ai/rag-101.md)
     * [🧠 Intro to RAG](5-grounded-ai/1-intro-to-rag.md)
