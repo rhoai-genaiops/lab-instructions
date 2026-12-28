@@ -4,19 +4,19 @@ In this chapter you built an evaluation dataset for Canopy from real traces and 
 
 OpenShift AI also comes with **EvalHub**, an evaluation service with its own place in the dashboard (**Develop & train → Evaluations**). You point it at a model endpoint, pick what to evaluate, and it runs the evaluation as a job in your project and keeps the results.
 
-What makes it handy is how much comes ready to use. EvalHub brings well-known evaluation frameworks, each with a catalog of benchmarks and their datasets:
+What makes it handy is how much comes ready to use. EvalHub brings well-known evaluation frameworks, each with a catalog of benchmarks and their datasets. Some example frameworks:
 
 - **LM Evaluation Harness**: knowledge and reasoning (science, math, logic...), instruction following, multilingual skills and many more
 - **RAGAS**: how well answers stay grounded in a given context
 - **Garak**: safety, vulnerability scanning and red teaming
 
-Benchmarks are also grouped into ready-made **collections** (knowledge and reasoning, safety and fairness, trustworthiness...) so you can run a whole set at once. And you're not limited to what ships with it: you can bring your own datasets and build your own collections for your use case.
+Benchmarks are also grouped into ready-made **collections** (knowledge and reasoning, safety and fairness, trustworthiness...) so you can run a whole set at once. And you're not limited to what ships with it: you can bring your own datasets and build your own collections.
 
-Standard benchmarks give everyone the same yardstick, which is great when you're **choosing** a model or **checking** one after a change. Is the quantized model you'll build in chapter 10 still as smart as the original? A benchmark tells you in minutes.
+Standard benchmarks give everyone the same yardstick, which is great when you're **choosing** a model or **checking** one after a change or update. Is the quantized model you'll build in chapter 10 still as smart as the original? A benchmark tells you in minutes. (no spoiler🤫)
 
 ## 🧪 Try it: a quick science quiz for Llama 3.2
 
-Let's run a small benchmark against the model Canopy uses: 10 grade-school science questions from the AI2 Reasoning Challenge (ARC).
+Let's run a small benchmark against the model Canopy uses: 10 grade-school science questions from the Allen Institute for AI (Ai2) Reasoning Challenge (ARC).
 
 1. In the OpenShift AI dashboard, go to **Develop & train → Evaluations** and select your `<USER_NAME>-canopy` project.
 
@@ -52,17 +52,3 @@ Let's run a small benchmark against the model Canopy uses: 10 grade-school scien
     With only 10 questions the score moves a lot from run to run (look at the `stderr` next to it). That's exactly why real benchmark runs use the whole dataset.
 
     EvalHub also recorded the scores in your new `evalhub-benchmarks` MLflow experiment, which is handy for comparing benchmark runs over time.
-
-## 🧪 Knowledge Check
-
-<details>
-<summary>❓ You already have your own evaluation dataset for Canopy. Why would standard benchmarks still be useful?</summary>
-
-✅ **Answer:** They measure a model's general skills with the same yardstick everyone uses, so you can compare models (or a model before and after a change, like quantization) without building a dataset first. Your own evaluations then check that the model does the job for your use case.
-</details>
-
-<details>
-<summary>❓ Why did we run only 10 questions, and what does that mean for the score?</summary>
-
-✅ **Answer:** To keep the run short for the exercise. With so few questions the score is noisy (see the `stderr`); a real benchmark run uses the whole dataset.
-</details>
