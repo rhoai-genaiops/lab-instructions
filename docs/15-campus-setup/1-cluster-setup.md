@@ -226,7 +226,7 @@ After installation completes, verify everything is working:
 
 5. **Monitor ArgoCD sync status**:
     ```bash
-    oc get applications -A
+    oc get applications.argoproj.io -A   # "applications" alone now also matches the app.k8s.io CRD of RHOAI 3.6
     ```
 
 Log in to the cluster via UI and use `htpasswd` login with your student username and password. You should only see `<USER_NAME>` and `<USER_NAME>-toolings` namespaces.

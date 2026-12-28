@@ -94,7 +94,7 @@ Let's take all of this to the test environment!
     Your workflow:
 
     1. If student asks about their schedule ("What lectures do I have?"):
-      - Call calendar_get_upcoming_events
+      - Call calendar_get_upcoming_events once, without a category (it returns every kind of event)
       - Show them the results
       - DONE (don't modify anything)
 

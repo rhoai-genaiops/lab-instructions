@@ -8,15 +8,17 @@ Canopy has been talking straight to the model's internal address. That's fine fo
 
 ```mermaid
 flowchart LR
-    UI[Canopy UI] --> BE[Canopy Backend] --> VLLM[Llama 3.2 FP8<br/>internal address]
+    UI[Canopy UI] --> BE[Canopy Backend] --> NEMO[NeMo Guardrails] --> VLLM[Llama 3.2 FP8<br/>internal address]
 ```
 
 ### After
 
 ```mermaid
 flowchart LR
-    UI[Canopy UI] --> BE[Canopy Backend] -->|API key| GW[MaaS gateway<br/>key check + token budget] --> VLLM[Llama 3.2 FP8]
+    UI[Canopy UI] --> BE[Canopy Backend] --> NEMO[NeMo Guardrails] -->|API key| GW[MaaS gateway<br/>key check + token budget] --> VLLM[Llama 3.2 FP8]
 ```
+
+Remember: since chapter 7, Canopy's summaries go through NeMo Guardrails, and NeMo is the one calling the model. So NeMo becomes a MaaS consumer too, with Canopy's key. Even our guardrails service is just another app with an API key! 🛡️
 
 ## 🔐 Step 1: Create an API key for Canopy
 
@@ -118,8 +120,6 @@ What happens when an app uses more than its budget? Put your 👩‍💼 Service
 
 ## 🌳 Step 4: Connect Canopy
 
-Canopy's backend needs two things: the key, and the MaaS endpoint with the new model IDs.
-
 1. Store the key in a Secret in your experimentation environment. In the workbench terminal:
 
     ```bash
@@ -127,9 +127,20 @@ Canopy's backend needs two things: the key, and the MaaS endpoint with the new m
       --from-literal=api_key="${MAAS_API_KEY}"
     ```
 
-2. Find `canopy-backend` under **OpenShift Console** → **Helm** → **Releases** in the `<USER_NAME>-canopy` project and select **Upgrade**.
+2. First NeMo. Find `canopy-guardrails` under **OpenShift Console** → **Helm** → **Releases** in the `<USER_NAME>-canopy` project and select **Upgrade**. In the YAML view, point the main model at MaaS and tell NeMo where the key is:
 
-3. In the YAML view, tell the backend where the key is, and point the features at MaaS. Keep everything else as it is:
+    ```yaml
+    apiKeySecret:                 # 👈 add this block ❗️❗️❗️
+      name: canopy-maas-key
+      key: api_key
+    llm:
+      baseUrl: "https://maas.<CLUSTER_DOMAIN>/v1"           # 👈 update this ❗️❗️❗️
+      model: publishers/ai501/models/llama32-fp8            # 👈 update this ❗️❗️❗️
+    ```
+
+    Leave the `judge` as it is: the "self check" rail can keep calling the model on its internal address. Click **Upgrade**. NeMo restarts with the new configuration.
+
+3. Then the backend. Find `canopy-backend` in the same place and select **Upgrade**. In the YAML view, tell the backend where the key is, and use the MaaS model ID for both summarization and the guardrails (NeMo uses the model name the backend sends, so they must match). Keep everything else as it is:
 
     ```yaml
     modelApiKey:                  # 👈 add this block ❗️❗️❗️
@@ -140,26 +151,17 @@ Canopy's backend needs two things: the key, and the MaaS endpoint with the new m
       endpoint: "https://maas.<CLUSTER_DOMAIN>/v1"          # 👈 update this ❗️❗️❗️
       model: publishers/ai501/models/llama32-fp8            # 👈 update this ❗️❗️❗️
       ...
-    information-search:
+    guardrails:
       enabled: true
-      endpoint: "https://maas.<CLUSTER_DOMAIN>/v1"          # 👈 update this ❗️❗️❗️
+      endpoint: http://canopy-guardrails/v1
       model: publishers/ai501/models/llama32-fp8            # 👈 update this ❗️❗️❗️
-      ...
-    student-assistant:
-      enabled: true
-      endpoint: "https://maas.<CLUSTER_DOMAIN>/v1"          # 👈 update this ❗️❗️❗️
-      model: publishers/ai501/models/llama32-fp8            # 👈 update this ❗️❗️❗️
-      ...
+      config: canopy-guardrails
     ```
 
     Click **Upgrade**.
 
-    <p class="tip">
-    💡 <b>What about the guardrails?</b> Summaries with guardrails go through NeMo, and NeMo calls the model on its own internal address, so that path doesn't change here. Only the backend's own calls go through MaaS.
-    </p>
+4. Open the [Canopy UI](https://canopy-ui-<USER_NAME>-canopy.<CLUSTER_DOMAIN>) and summarize something, the Turkish tea text from earlier chapters works great ☕️. The answer looks the same as before... but every token now goes through the MaaS gateway, against Canopy's own key and budget. 🎉 Try a prompt injection too: NeMo still stops it before anything reaches the model.
 
-4. Open the [Canopy UI](https://canopy-ui-<USER_NAME>-canopy.<CLUSTER_DOMAIN>) and ask the Student Assistant something, or search the knowledge base. The answers look the same as before... but every token now goes through the MaaS gateway, against Canopy's own key and budget. 🎉
-
-    If something doesn't answer, check the backend logs: `oc logs deploy/canopy-backend -n <USER_NAME>-canopy`. A `401` means the key is wrong, a `404` usually means the model ID is missing its `publishers/ai501/models/` prefix.
+    If something doesn't answer, check the logs: `oc logs deploy/canopy-backend -n <USER_NAME>-canopy` and `oc logs deploy/canopy-guardrails -n <USER_NAME>-canopy`. A `401` means the key is wrong, a `404` usually means the model ID is missing its `publishers/ai501/models/` prefix.
 
 Canopy now uses the platform the way the rest of the university will. Let's take it to the test environment, without leaking the key into Git.

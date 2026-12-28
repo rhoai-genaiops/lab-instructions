@@ -24,7 +24,15 @@ Let's see this in action before diving into the code!
 
     ![playground-weather-mcp.png](./images/playground-weather-mcp.png)
 
-5. You should see the model **pause and think**. At that moment a call to the weather tool is happening, then you'll get a respond with actual current data — not a hallucination.
+5. Ask again, this time a bit more explicitly:
+
+    ```
+    Use the weather tool to get the forecast for Raleigh, North Carolina (latitude 35.78, longitude -78.64).
+    ```
+
+    You should see the model **pause and think**. At that moment a call to the weather tool is happening, then you'll get a respond with actual current data — not a hallucination.
+
+    Why spell it out? Llama 3.2 3B is a small model: it doesn't always realize on its own that a tool could help, and the weather tool needs coordinates. Bigger models pick this up from the plain question.
 
     Try a few more cities if you like. Notice how the model decides *when* to use the tool and *how* to phrase the response.
 

@@ -12,7 +12,33 @@ We are going to create a sealed secret that contains Canopy's API key for the te
 
 In order to do that, we need to give what is the secret that it needs to seal:
 
-1. First, a new key: test is a different environment, so it gets its own key. Create one called `canopy-test` on the [API keys and subscriptions page](https://rh-ai.<CLUSTER_DOMAIN>/maas/keys-and-subs), with your `<USER_NAME>-canopy` subscription. Then go back to your workbench and expose it to a variable:
+1. Test is a different environment, so it gets its own subscription **and** its own key. Why its own subscription? Remember the evaluation pipeline: every backend change in test kicks off GuideLLM, which load-tests Canopy on purpose. Through MaaS, that load test spends real tokens. With one shared subscription, a load test in test would eat the budget of your experiments in canopy. One budget per environment keeps them apart. 👩‍💼
+
+    Put your Service Admin hat on and request a second subscription for test, with a bigger budget:
+
+    ```bash
+    mkdir -p /opt/app-root/src/genaiops-gitops/toolings/maas-subscription-test
+    cat << 'EOF' > /opt/app-root/src/genaiops-gitops/toolings/maas-subscription-test/config.yaml
+    chart_path: charts/maas-subscription
+    USER_NAME: <USER_NAME>
+    subscription:
+      name: canopy-test
+      displayName: "Canopy test"
+      description: "Canopy in the test environment, including the load tests of the evaluation pipeline"
+      priority: 10
+    models:
+      - name: llama32
+        namespace: ai501
+        tokensPerMinute: 200000
+      - name: llama32-fp8
+        namespace: ai501
+        tokensPerMinute: 200000
+    EOF
+    cd /opt/app-root/src/genaiops-gitops
+    git add . && git commit -m "🎟️ MaaS subscription for Canopy test" && git push
+    ```
+
+    Once Argo CD has synced the new `maas-subscription-test` app, create a key called `canopy-test` on the [API keys and subscriptions page](https://rh-ai.<CLUSTER_DOMAIN>/maas/keys-and-subs), and pick your **`<USER_NAME>-canopy-test`** subscription. Then go back to your workbench and expose it to a variable:
 
     ```bash
     api_token="paste-your-canopy-test-key-here"
@@ -98,6 +124,7 @@ In order to do that, we need to give what is the secret that it needs to seal:
     ---
     repo_url: https://github.com/redhat-cop/helm-charts.git
     chart_path: charts/helper-sealed-secrets
+    target_revision: main
     ```
 
     Then, extend the `config.yaml` file with the encrypted password you got previously:
@@ -131,7 +158,22 @@ In order to do that, we need to give what is the secret that it needs to seal:
 
 Well, test first.
 
-1. Open `genaiops-gitops/canopy/test/backend/config.yaml`. Add the `modelApiKey` block and point the features at MaaS, with the MaaS model IDs. Keep your own `vector_db_id` values and the rest of your file as it is:
+1. NeMo first. Open `genaiops-gitops/canopy/test/nemo-guardrails-orchestrator/config.yaml` and point its main model at MaaS with the key, like you did in canopy:
+
+    ```yaml
+    ---
+    chart_path: charts/nemo-guardrails-orchestrator
+    apiKeySecret:                 # 👈 add this block ❗️❗️❗️
+      name: canopy-maas-key
+      key: api_key
+    llm:
+      baseUrl: "https://maas.<CLUSTER_DOMAIN>/v1"          # 👈 update this ❗️❗️❗️
+      model: publishers/ai501/models/llama32-fp8            # 👈 update this ❗️❗️❗️
+    ```
+
+    You added the `llm` block in chapter 10 for the FP8 model: just update its two values.
+
+2. Then open `genaiops-gitops/canopy/test/backend/config.yaml`. Add the `modelApiKey` block and point the features at MaaS, with the MaaS model IDs. Keep your own `vector_db_id` values and the rest of your file as it is:
 
     ```yaml
     repo_url: https://gitea-gitea.<CLUSTER_DOMAIN>/<USER_NAME>/backend
@@ -160,7 +202,7 @@ Well, test first.
     guardrails:
       enabled: true
       endpoint: http://canopy-guardrails/v1
-      model: llama32-fp8
+      model: publishers/ai501/models/llama32-fp8            # 👈 update this ❗️❗️❗️
       config: canopy-guardrails
     student-assistant:
       enabled: true
@@ -173,7 +215,7 @@ Well, test first.
       mlflow_prompt_version: latest
     ```
 
-2. Now let's push the changes:
+3. Now let's push the changes:
 
     ```bash
     cd /opt/app-root/src/genaiops-gitops
@@ -185,9 +227,9 @@ Well, test first.
 
     Do you remember what happens when we make a change in the backend? Yes! Evaluation pipeline kicks off! Navigate to OpenShift console > Pipelines > Pipeline Runs under `<USER_NAME>-toolings` namespace and observe the evaluations.
 
-3. Open the [Canopy UI in test](https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN>) and give the Student Assistant a spin.
+4. Open the [Canopy UI in test](https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN>) and give the Student Assistant a spin.
 
-4. If you wish, you can follow the same steps for **prod**: a `canopy-prod` key, a sealed secret sealed for `<USER_NAME>-prod`, and the same backend changes in `canopy/prod`.
+5. If you wish, you can follow the same steps for **prod**: its own subscription and `canopy-prod` key, a sealed secret sealed for `<USER_NAME>-prod`, and the same NeMo and backend changes in `canopy/prod`.
 
 ---
 
