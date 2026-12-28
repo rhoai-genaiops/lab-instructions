@@ -128,7 +128,7 @@ Adding a new MCP server to the agent is now just another entry in this list. Let
     chart_path: mcp-calendar-app/helm
     fullnameOverride: canopy-mcp-calendar
     calendarMcpServer:
-      enabled: true                       # 👈 this time the chart deploys the MCP server too
+      enabled: true                       # 👈 this time the chart deploys the MCP server too (off by default)
       name: canopy-calendar-mcp-server
     ```
 

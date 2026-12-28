@@ -33,14 +33,7 @@ First, let's get the calendar system itself (the calendar API and its website) r
 
     ![helm-calender.png](./images/helm-calender.png)
 
-3. Switch to the YAML view and turn off the chart's MCP server, because we'll deploy it from the MCP catalog in a minute:
-
-    ```yaml
-    calendarMcpServer:
-      enabled: false
-    ```
-
-    Then click `Create`.
+3. You don't need to change anything here so just click `Create` right away. The chart deploys the calendar API and its website; the MCP server we'll deploy from the MCP catalog in a minute.
 
     ![helm-calender-2.png](./images/helm-calender-2.png)
 
