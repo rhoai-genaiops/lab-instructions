@@ -1,25 +1,18 @@
 # 🤓 Extra Credit: Benchmarks with EvalHub
 
-In this chapter you evaluated **Canopy**: you built an evaluation dataset from real traces, wrote what a good answer looks like, and let MLflow score new answers against it. You found the results under **Observe & monitor**, next to the traces.
+In this chapter you built an evaluation dataset for Canopy from real traces and let MLflow score new answers against it: an evaluation made for our own use case.
 
-But the OpenShift AI dashboard has another menu entry that sounds like it should hold the same thing: **Develop & train → Evaluations**. So which one is it? Both. They answer different questions.
+OpenShift AI also comes with **EvalHub**, an evaluation service with its own place in the dashboard (**Develop & train → Evaluations**). You point it at a model endpoint, pick what to evaluate, and it runs the evaluation as a job in your project and keeps the results.
 
-## Two kinds of evaluation
+What makes it handy is how much comes ready to use. EvalHub brings well-known evaluation frameworks, each with a catalog of benchmarks and their datasets:
 
-|  | MLflow evaluations (what you just did) | EvalHub (Develop & train → Evaluations) |
-|---|---|---|
-| **The question** | "Does **Canopy** do its job on **our** cases?" | "How capable is **this model** at science, math, following instructions, staying grounded in a context, staying safe and fair?" |
-| **The data** | Your own evaluation dataset, built from your use case | Standard public benchmarks and datasets that come with it |
-| **What gets tested** | Your application: the prompt, the model, the RAG and everything around them | A model endpoint |
-| **Where the results live** | Observe & monitor: every evaluation is a set of traces with scores attached | Develop & train → Evaluations: benchmark scores per run (EvalHub also keeps a copy as an MLflow run with metrics, no traces) |
-
-**EvalHub** is the evaluation service of OpenShift AI. It's an interface for running *standardized* benchmarks against a model endpoint, using well-known evaluation frameworks out of the box:
-
-- **LM Evaluation Harness**: knowledge and reasoning (science, math, logic...), instruction following (IFEval), multilingual, and many more
+- **LM Evaluation Harness**: knowledge and reasoning (science, math, logic...), instruction following, multilingual skills and many more
 - **RAGAS**: how well answers stay grounded in a given context
 - **Garak**: safety, vulnerability scanning and red teaming
 
-So you'd reach for EvalHub when **choosing** a model, or **checking** one after a change (is the quantized model as smart as the original?). And you keep your MLflow evaluations to **guard Canopy itself**, with your own data. Both have their place in a GenAIOps workflow. 🤝
+Benchmarks are also grouped into ready-made **collections** (knowledge and reasoning, safety and fairness, trustworthiness...) so you can run a whole set at once. And you're not limited to what ships with it: you can bring your own datasets and build your own collections for your use case.
+
+Standard benchmarks give everyone the same yardstick, which is great when you're **choosing** a model or **checking** one after a change. Is the quantized model you'll build in chapter 10 still as smart as the original? A benchmark tells you in minutes.
 
 ## 🧪 Try it: a quick science quiz for Llama 3.2
 
@@ -58,18 +51,18 @@ Let's run a small benchmark against the model Canopy uses: 10 grade-school scien
 
     With only 10 questions the score moves a lot from run to run (look at the `stderr` next to it). That's exactly why real benchmark runs use the whole dataset.
 
-    EvalHub also recorded the scores as a run in your new `evalhub-benchmarks` MLflow experiment: handy for comparing benchmark runs over time. But it's a run with metrics, not a set of traces: the place to work with benchmark results is this Evaluations page.
+    EvalHub also recorded the scores in your new `evalhub-benchmarks` MLflow experiment, which is handy for comparing benchmark runs over time.
 
 ## 🧪 Knowledge Check
 
 <details>
-<summary>❓ You changed Canopy's summarization prompt. Where do you check that summaries are still good?</summary>
+<summary>❓ You already have your own evaluation dataset for Canopy. Why would standard benchmarks still be useful?</summary>
 
-✅ **Answer:** In your MLflow evaluations: they run your own cases against your application. EvalHub tests a model on public benchmarks, it doesn't know anything about your prompt or your use case.
+✅ **Answer:** They measure a model's general skills with the same yardstick everyone uses, so you can compare models (or a model before and after a change, like quantization) without building a dataset first. Your own evaluations then check that the model does the job for your use case.
 </details>
 
 <details>
-<summary>❓ You're choosing between two models for a new application. Where do you start?</summary>
+<summary>❓ Why did we run only 10 questions, and what does that mean for the score?</summary>
 
-✅ **Answer:** EvalHub is a good first filter: standard benchmarks tell you how capable each model is at the skills you need. Once you've picked one and built the application, your own MLflow evaluations take over.
+✅ **Answer:** To keep the run short for the exercise. With so few questions the score is noisy (see the `stderr`); a real benchmark run uses the whole dataset.
 </details>
