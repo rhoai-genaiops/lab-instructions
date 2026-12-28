@@ -26,10 +26,12 @@ Publishing a model that's already running takes three small steps. No GPU is tou
     ```
 
     ```
-    NAME          PHASE   ...
-    llama32       Ready
-    llama32-fp8   Ready
+    NAME          PHASE     ...
+    llama32       Pending
+    llama32-fp8   Pending
     ```
+
+    `Pending`? The model runs fine, but MaaS says its *governance* isn't complete yet: a published model needs someone allowed to use it **and** someone with a subscription to it. If a classmate already did the next lesson, you may see `Ready` here. Either way, keep reading.
 
     ```bash
     oc get maasmodelref llama32-fp8 -n ai501 -o yaml
