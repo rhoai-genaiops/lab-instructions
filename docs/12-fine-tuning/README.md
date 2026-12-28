@@ -25,7 +25,7 @@ By the end of this module, you'll be able to:
 * **Describe training datasets** — What format models expect and why
 * **Understand LoRA** — How adapters enable efficient fine-tuning
 * **Know evaluation approaches** — How to verify a fine-tuned model learned the behavior
-* **Plan production deployment** — How to serve LoRA adapters alongside base models
+* **Publish your model as a service** — Serve your fine-tuned model through Models-as-a-Service and govern who may use it
 
 # 🔨 Tools used in this module
 
@@ -36,4 +36,5 @@ By the end of this module, you'll be able to:
 | **Training Hub** | Runs LoRA fine-tuning with optimized backends (Unsloth) |
 | **lm-evaluation-harness** | Benchmarks your fine-tuned model against the baseline |
 | **vLLM** | Serves LoRA adapters dynamically alongside base models |
+| **Models-as-a-Service** | Publishes your fine-tuned model behind the same gateway, keys and budgets as the shared models |
 | **Argo CD** | Deploys your fine-tuned model through GitOps |
