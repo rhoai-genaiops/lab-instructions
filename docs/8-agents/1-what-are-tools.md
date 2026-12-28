@@ -14,7 +14,7 @@ Go to your workbench and run through the notebook: **`experiments/8-agents/1-int
 
 Now that you've seen how a tool works in practice, let's scale it up!
 
-**MCP (Model Context Protocol) servers** are collections of tools that can be called either remotely or locally. Instead of defining tools one-by-one, MCP servers provide entire suites of functionality - like a toolbox instead of a single tool.
+**MCP (Model Context Protocol) servers** are collections of tools served by their own process, through a standard protocol. The tools you just built in the notebook are **local tools**: functions in your app's own code that only your app can use. An MCP server instead offers a whole suite of tools to any app or agent that speaks MCP, like a shared toolbox instead of a single tool. It can run as a local process next to the app (over stdio) or as a remote service over HTTP, which is what we'll do.
 
 Redwood Digital University already has a calendar system that students and professors use every day to keep track of lectures, labs and office hours. It would be great if Canopy could work with it too: check a student's schedule, find a free slot, book a meeting with a professor... For that, the calendar needs an MCP server.
 

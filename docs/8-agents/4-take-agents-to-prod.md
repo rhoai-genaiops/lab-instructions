@@ -34,7 +34,11 @@ Let's try it in our experimentation environment first.
 
 3. Go back to your workbench and open **`experiments/8-agents/5-mcp-gateway.ipynb`**. You'll point a LangGraph agent at the gateway, and it will discover the calendar and the weather tools through a single endpoint 🌦️
 
-Adding a new MCP server to the agent is now just another entry in this list. Let's take all of this to the test environment!
+Adding a new MCP server to the agent is now just another entry in this list.
+
+The gateway only federates **MCP servers**. The student assistant's own tools, `search_knowledge_base` and `find_professors_by_expertise`, are local tools: they live in the backend's code, next to Canopy's own knowledge base, and don't go through the gateway. The agent simply gets both: its local tools plus whatever the gateway federates.
+
+Let's take all of this to the test environment!
 
 ## Deploy the Agent through GitOps
 
@@ -85,7 +89,7 @@ Adding a new MCP server to the agent is now just another entry in this list. Let
 
     ```bash
     You are a helpful assistant that helps students with their calendar and studies.
-    Today is {datetime.today().strftime('%Y-%m-%d')}.
+    Today is {datetime.today().strftime('%A %Y-%m-%d')}.
 
     Your workflow:
 
@@ -103,7 +107,13 @@ Adding a new MCP server to the agent is now just another entry in this list. Let
         c) Call calendar_create_event to schedule a meeting with the professor at a free time
         d) Tell the student you scheduled the meeting
 
-    3. If student asks about the weather: call weather_getforecast with the latitude and longitude of the place.
+    3. If student asks to schedule something outdoors (a study group outside, a field trip, a campus walk):
+      a) Call weather_getforecast with latitude "35.7796" and longitude "-78.6382" (our campus)
+      b) Pick the day in the forecast with the best weather, and work out its date from today's date
+      c) Call calendar_create_event on that day from 15:00:00 to 17:00:00. Always set the name (like "Outdoor study group"),
+         the category "Study Group", the level 2, and put the forecast for that day in the content
+      d) Tell the student when you scheduled it and why you picked that day
+      If the forecast is not available, tell the student and do NOT make up the weather.
 
     When scheduling with calendar_create_event:
     - Pick a reasonable time that's free (check with get_events_by_date first)
@@ -128,7 +138,7 @@ Adding a new MCP server to the agent is now just another entry in this list. Let
     chart_path: mcp-calendar-app/helm
     fullnameOverride: canopy-mcp-calendar
     calendarMcpServer:
-      enabled: true                       # 👈 this time the chart deploys the MCP server too (off by default)
+      enabled: true
       name: canopy-calendar-mcp-server
     ```
 
@@ -180,4 +190,6 @@ Adding a new MCP server to the agent is now just another entry in this list. Let
 
     ![ask-canopy.png](images/ask-canopy.png)
 
-    Then try something only the weather server can answer, like `What is the weather forecast in Raleigh, North Carolina?`. Your agent got a brand new tool without a single line of code changing 🌦️
+    Then plan something outdoors, like `I want to meet my study group outdoors this week. Can you schedule a two hour session on the day with the best weather?`. The agent checks the forecast on the weather server and books the session on your calendar server: two MCP servers, owned by different teams, behind one endpoint, and not a single line of agent code changed 🌦️📆
+
+    Llama 3.2 3B is a small model and this is a multi-step task, so it may sometimes pick the wrong date or stop before booking. Try again, or think about what a bigger model would change.
