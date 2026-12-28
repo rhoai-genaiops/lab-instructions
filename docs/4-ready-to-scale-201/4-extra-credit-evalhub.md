@@ -25,11 +25,11 @@ So you'd reach for EvalHub when **choosing** a model, or **checking** one after 
 
 Let's run a small benchmark against the model Canopy uses: 10 grade-school science questions from the AI2 Reasoning Challenge (ARC).
 
-1. In the OpenShift AI dashboard, go to **Develop & train → Evaluations**, select your `<USER_NAME>-canopy` project and start a new evaluation.
+1. In the OpenShift AI dashboard, go to **Develop & train → Evaluations** and select your `<USER_NAME>-canopy` project.
 
-2. **Select evaluation type:** choose a **single benchmark** (not a collection).
+2. Go to **Benchmark collections** and click **Browse all benchmarks**: that's where you find the individual benchmarks of all evaluation frameworks, to run a one-off evaluation.
 
-3. In the list of benchmarks, filter for `science` and open **Basic science Q&A** (its ID is `arc_easy`). Have a look at the description, then click **Select benchmark**.
+3. Find **Basic science Q&A** (its ID is `arc_easy`). Have a look at the description, then click **Select benchmark**.
 
 4. In the **Start evaluation run** dialog:
 
