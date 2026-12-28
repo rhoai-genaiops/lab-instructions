@@ -38,17 +38,20 @@ In the previous notebook you just pushed your model to the Model Registry, let's
 
 - Click on `Customize resource request and limits` and set `Memory requests` and `Memory limits` both to **8 GiB**
 
-- Serving runtime: `CUSTOM - vLLM Serving Runtime for CPU`  
+- Serving runtime: `vLLM CPU (x86) ServingRuntime for KServe`  
 
 Leave the rest as is and press Next.
 
   ![model-deployment.png](images/model-deployment.png)
 
-6. In the `Advanced settings` page, let's add one custom parameter. 
+6. In the `Advanced settings` page, check `Add custom runtime arguments` and add the same arguments you used for TinyLlama:
 
   ```
-    --served-model-name=socratic-model
+    --max-model-len=2048
+    --gpu-memory-utilization=0.5
   ```
+
+  The served model name comes from the deployment name, so the model answers as `socratic-model`.
 
   ![custom-args.png](./images/custom-args.png)
 

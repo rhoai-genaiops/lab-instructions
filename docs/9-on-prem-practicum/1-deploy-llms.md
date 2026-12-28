@@ -92,13 +92,23 @@ In OpenShift AI, we use **KServe** with **vLLM** as the serving runtime to deplo
 
     Now click `Next`.
 
-5. **Deployment Resource:** `CUSTOM - vLLM Serving Runtime for CPU`
+5. **Serving runtime:** `vLLM CPU (x86) ServingRuntime for KServe`. This is the CPU build of vLLM that comes with OpenShift AI.
 
     ![tiny-deploy.png](./images/tiny-deploy.png)
 
     Don't hit `Next` yet!
 
-6. Don't change anything on this page. Especially For **Model access** and **Token authentication**, leave them unchecked.
+6. Under **Configuration parameters**, check `Add custom runtime arguments` and add:
+
+    ```
+    --max-model-len=2048
+    --gpu-memory-utilization=0.5
+    ```
+
+    - `--max-model-len=2048`: TinyLlama's context window is 2048 tokens.
+    - `--gpu-memory-utilization=0.5`: despite its name, on CPU this is the share of the pod's memory vLLM reserves for the model and its KV cache. The default (0.92) wants almost all of the 8 GiB, more than is free when the pod starts, and vLLM refuses to start. Half of it (4 GiB) is plenty for a 1.1B model.
+
+    Don't change anything else on this page. Especially for **Model access** and **Token authentication**, leave them unchecked.
 
     - **Uncheck** `Make deployed models available through an external route` Because we don't want our model to be accesible outside of the cluster.
     - **Uncheck** `Require token authentication` Because we'll get back to this a bt later :)
