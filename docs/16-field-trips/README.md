@@ -2,7 +2,7 @@
 
 > Not part of the syllabus. Just worth the trip.
 
-You've built, shipped, guarded and scaled Canopy. Before you leave campus, here are a few places worth visiting: projects from Red Hat's AI teams and the community that pick up where this course stops. No exercises, no grades. Look around, take what's useful.
+You've built, shipped, guarded and scaled Canopy. Before you leave campus, here are a few places worth visiting: projects from Red Hat AI and the community that pick up where this course stops. No exercises, no grades. Look around, take what's useful.
 
 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; margin:24px 0;">
 
@@ -17,7 +17,7 @@ You've built, shipped, guarded and scaled Canopy. Before you leave campus, here 
     <div style="font-size:2em;">🚀</div>
     <b>AI Quickstarts</b><br/>
     <span style="font-size:0.9em;">Deployable demos of real business use cases.</span><br/><br/>
-    <span style="background:#f3faf2; color:#3e8635; border-radius:10px; padding:2px 8px; font-size:0.8em;">Red Hat examples</span>
+    <span style="background:#f3faf2; color:#3e8635; border-radius:10px; padding:2px 8px; font-size:0.8em;">Red Hat AI examples</span>
   </a>
 
   <a href="#/16-field-trips/3-field-manuals" style="text-decoration:none; color:inherit; border:1px solid #ddd; border-radius:12px; padding:16px; display:block;">

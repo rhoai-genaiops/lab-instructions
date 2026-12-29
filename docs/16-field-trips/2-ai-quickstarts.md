@@ -8,11 +8,11 @@ Recognize anything? The building blocks are the ones you just learned:
 
 | If you liked... | Try a quickstart like... |
 |-----------------|--------------------------|
-| 📚 RAG | **RAG**, or the **Network Operations Knowledge Assistant** (answers with citations from runbooks) |
-| 🤖 Agents | **IT Self-Service Agent**, **Multi-Agent Loan Origination**, **AI Supply Chain Agent** |
-| 🛡️ Guardrails | **Lemonade Stand Assistant**: customer service with detector models for safe answers |
-| 🎟️ Models as a Service | **MaaS Delegated User Quota**: per-user quotas with Keycloak and MaaS |
-| 👀 Observability | **AI Observability Summarizer**: model and cluster metrics, summarized |
+| 📚 RAG | [**RAG**](https://github.com/rh-ai-quickstart/RAG), or the [**Network Operations Knowledge Assistant**](https://github.com/rh-ai-quickstart/network-operations-knowledge-assistant) (answers with citations from runbooks) |
+| 🤖 Agents | [**IT Self-Service Agent**](https://github.com/rh-ai-quickstart/it-self-service-agent), [**Multi-Agent Loan Origination**](https://github.com/rh-ai-quickstart/multi-agent-loan-origination), [**AI Supply Chain Agent**](https://github.com/rh-ai-quickstart/ai-supply-chain-agent) |
+| 🛡️ Guardrails | [**Lemonade Stand Assistant**](https://github.com/rh-ai-quickstart/lemonade-stand-assistant): customer service with detector models for safe answers |
+| 🎟️ Models as a Service | [**MaaS Delegated User Quota**](https://github.com/rh-ai-quickstart/maas-delegated-user-quota): per-user quotas with Keycloak and MaaS |
+| 👀 Observability | [**AI Observability Summarizer**](https://github.com/rh-ai-quickstart/ai-observability-summarizer): model and cluster metrics, summarized |
 
 <p class="tip">
 💡 There's a <a href="#/16-field-trips/1-community-plugins">community plugin</a> for this too: the <b>Quickstarts Manager</b> lets you browse and deploy quickstarts straight from the OpenShift AI dashboard.

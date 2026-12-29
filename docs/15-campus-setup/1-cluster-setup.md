@@ -1,24 +1,25 @@
 ## AI501 Cluster Setup
 
 <p class="warn">
-    ⛷️ <b>NOTE</b> ⛷️ - You need an OpenShift 4.19+ cluster with cluster-admin privilege.
+    ⛷️ <b>NOTE</b> ⛷️ - You need an OpenShift 5 cluster with cluster-admin privilege. The lab installs OpenShift AI 3.6.
 </p>
 
 Just like we practice throughout the course, we keep the cluster configuration as code in a GitHub repository: https://github.com/rhoai-genaiops/deploy-lab
 
 This repository has three main parts:
-- **Operators**: A Helm chart to deploy operators including OpenShift AI, GitOps, Pipelines, and GPU support.
-- **Toolings**: A Helm chart to configure shared infrastructure like S4 storage for logging, observability stack, and workbench templates.
-- **Student Content**: A Helm chart for per-student environments including ArgoCD instances and Data Science projects.
+- **Operators**: A Helm chart that installs the operators at pinned versions: OpenShift AI, Pipelines, GitOps, Connectivity Link (Kuadrant), logging, Loki, observability (OpenTelemetry, Tempo, Cluster Observability), Grafana, Gitea, Keycloak and the image puller.
+- **Toolings**: A Helm chart for the shared platform: the DataScienceCluster, S4 storage and Loki for logging, the Models-as-a-Service gateway, TrustyAI and EvalHub, community plugins, workbench images, HTPasswd users and the Helm chart catalogs.
+- **Student Content**: A Helm chart for the shared models and apps in `ai501`, and the per-student environments (ArgoCD instances, Gitea repositories and Data Science projects).
 
 ## Prerequisites
 
 Before you begin, ensure you have:
 
-- OpenShift 4.19+ cluster with cluster-admin access
+- OpenShift 5 cluster with cluster-admin access
+- **cert-manager** installed on the cluster (the OpenShift AI monitoring stack needs it)
+- **GPU nodes** with the Node Feature Discovery and NVIDIA GPU operators already installed (see below)
 - Helm 3.x installed
 - `oc` CLI configured and authenticated
-- (Optional) AWS credentials for GPU machine provisioning
 
 ### GPU Requirements
 
@@ -27,11 +28,13 @@ This lab requires **3 GPU nodes** with specific taints:
 | Component | GPU Count | Instance Type | Taint |
 |-----------|-----------|---------------|-------|
 | Docling Serve | 1 | g4dn (T4) | `nvidia.com/gpu=g4dn` |
-| Llama 3.2 (cloud-model) | 1 | g5 (A10G) | `nvidia.com/gpu=g5` |
-| Llama 3.2 FP8 (quantized-model) | 1 | g5 (A10G) | `nvidia.com/gpu=g5` |
+| Llama 3.2 3B | 1 | g5 (A10G) | `nvidia.com/gpu=g5` |
+| Llama 3.2 3B FP8 | 1 | g5 (A10G) | `nvidia.com/gpu=g5` |
+
+TinyLlama, the embedding model and the guardrails detectors run on CPU.
 
 <p class="tip">
-    💡 <b>TIP</b> 💡 - If you have different taints on your GPU nodes, update the deployment tolerations in the <code>student-content/templates/</code> directory.
+    💡 <b>TIP</b> 💡 - If you have different taints on your GPU nodes, update the tolerations in the <code>student-content/templates/</code> directory.
 </p>
 
 ## Quick Installation
@@ -45,18 +48,12 @@ The fastest way to get started is using the automated installation script.
     cd deploy-lab
     ```
 
-2. **Configure your deployment**
+2. **Set the number of students**
 
-    Edit `student-content/values.yaml` before running the installation:
+    Edit `attendees` in `student-content/values.yaml`:
 
     ```yaml
-    cluster_domain: apps.your-cluster.example.com  # Your OpenShift apps domain
-    attendees: 20                                   # Number of students to create
-    ```
-
-    To find your cluster domain:
-    ```bash
-    oc get ingresses.config.openshift.io cluster -o jsonpath='{.spec.domain}'
+    attendees: 20      # Number of students to create
     ```
 
 3. **Run the installation**
@@ -66,66 +63,101 @@ The fastest way to get started is using the automated installation script.
     ```
 
     This script will:
-    - Install required operators (RHOAI, Pipelines, GitOps, GPU Operator)
-    - Deploy shared tooling infrastructure
-    - Create student environments
+    - Install the operators at their pinned versions and wait until they are ready
+    - Deploy the shared toolings and turn on the OpenShift AI monitoring stack
+    - Create the shared models and the student environments
     - Configure OAuth authentication with HTPasswd
-    - Set up ArgoCD for multi-tenancy
-    - Configure Tekton and user workload monitoring
+
+<p class="warn">
+    ⏳ <b>NOTE</b> ⏳ - The whole installation takes a while: operator catalogs, operator pods and model images all have to be pulled.
+</p>
 
 ## Step-by-Step Installation
 
-If you prefer more control over the installation process, you can run each step manually.
+If you prefer more control over the installation process, you can run each step manually. These are the steps `install.sh` runs.
+
+```bash
+export CLUSTER_DOMAIN=$(oc get ingresses.config cluster -o jsonpath='{.spec.domain}')
+```
 
 ### Step 1: Install Operators
 
-First, install the base operators that provide the platform capabilities:
+The operator Subscriptions use Manual approval: a hook job in the chart approves only the pinned versions (`operators/values.yaml` → `pinnedOperators`). Each student's ArgoCD gets cluster-scoped permissions in its `userN-toolings` namespace:
 
 ```bash
-cd deploy-lab
+# Example for 5 attendees
 helm upgrade --install ai501-base operators \
     --namespace ai501 \
-    --create-namespace
+    --create-namespace \
+    --timeout 25m \
+    --set-string argocdClusterConfigNamespaces="user1-toolings\,user2-toolings\,user3-toolings\,user4-toolings\,user5-toolings"
 ```
 
-Wait for the GitOps operator to be ready:
+Wait until every operator reports `Succeeded`:
 
 ```bash
-oc wait --for=jsonpath='{.status.availableReplicas}'=1 \
-    -n openshift-gitops deployment/cluster
+oc get csv -A
 ```
 
-<p class="warn">
-    ⏳ <b>NOTE</b> ⏳ - This step might take up to 15 minutes as operators are installed and reconciled.
-</p>
+Then two fixes for a fresh cluster:
+
+```bash
+# The OpenTelemetry operator only checks for cert-manager when it starts.
+# Restart it, and check the logs say "Cert-Manager is available".
+oc delete pod -n openshift-opentelemetry-operator -l app.kubernetes.io/name=opentelemetry-operator
+
+# Enable the Pipelines and GitOps console plugins
+oc patch consoles.operator.openshift.io cluster --type=json \
+    -p '[{"op":"add","path":"/spec/plugins/-","value":"pipelines-console-plugin"},{"op":"add","path":"/spec/plugins/-","value":"gitops-plugin"}]'
+```
 
 ### Step 2: Install Shared Toolings
 
-Deploy the shared infrastructure components:
-
 ```bash
+helm dep up toolings
 helm upgrade --install ai501-toolings toolings \
     --namespace ai501 \
-    --create-namespace
+    --create-namespace \
+    --timeout 15m \
+    --set cluster_domain="${CLUSTER_DOMAIN}"
 ```
 
-This installs:
-- S4 (S3-compatible storage) for the logging stack
-- Observability stack (Prometheus, Grafana, Tempo)
-- Custom workbench templates
+This installs the DataScienceCluster, S4 and Loki for logging, the Models-as-a-Service gateway, TrustyAI and EvalHub, the community plugins, the workbench images, the HTPasswd users and the Helm chart catalogs. A post-install job finishes the Models-as-a-Service setup that a chart can't template, because the objects belong to operators: Authorino TLS, the usage dashboards' LokiStack, and per-user usage telemetry.
+
+The OpenShift AI monitoring stack (Prometheus, OpenTelemetry collector, Tempo) only starts once its storage is configured on the `DSCInitialization`, which the operator creates itself, so patch it:
+
+```bash
+oc patch dscinitialization default-dsci --type merge -p '{
+    "spec": {"monitoring": {
+        "managementState": "Managed",
+        "namespace": "redhat-ods-monitoring",
+        "alerting": {},
+        "metrics": {"replicas": 1, "storage": {"retention": "90d", "size": "5Gi"}},
+        "traces": {"sampleRatio": "1.0", "storage": {"backend": "pv", "retention": "2160h0m0s", "size": "10Gi"}}
+    }}
+}'
+
+oc wait datasciencecluster/default-dsc --for=condition=Ready --timeout=1800s
+
+# The default 256Mi is too low for the collector with many students
+oc patch opentelemetrycollectors.opentelemetry.io data-science-collector -n redhat-ods-monitoring \
+    --type=json -p='[{"op": "replace", "path": "/spec/resources/limits/memory", "value": "1Gi"}]'
+```
 
 ### Step 3: Install Student Content
 
-Deploy the per-student resources:
+Deploy the shared models and apps, and the per-student resources:
 
 ```bash
 helm upgrade --install ai501-student-content student-content \
     --namespace ai501 \
-    --create-namespace
+    --create-namespace \
+    --timeout 30m \
+    --set cluster_domain="${CLUSTER_DOMAIN}"
 ```
 
 <p class="tip">
-    💡 <b>TIP</b> 💡 - Make sure you've configured <code>values.yaml</code> with your cluster domain and desired number of attendees before running this step.
+    💡 <b>TIP</b> 💡 - Helm waits for the hook jobs that create the S4 buckets and upload the guardrails detector models from Hugging Face, hence the long timeout.
 </p>
 
 ### Step 4: Configure Authentication
@@ -149,45 +181,22 @@ oc patch --type=merge OAuth/cluster -p '{
 }'
 ```
 
-### Step 5: Configure ArgoCD for Multi-Tenancy
+### Step 5: Configure Tekton
 
-Enable ArgoCD for student namespaces. The install script automatically calculates the namespace list based on your attendee count:
-
-```bash
-# Example for 5 attendees
-oc -n openshift-gitops-operator patch subscriptions.operators.coreos.com/openshift-gitops-operator \
-    --type=json \
-    -p '[
-        {
-            "op": "add",
-            "path": "/spec/config/env",
-            "value": [{"name": "DISABLE_DEFAULT_ARGOCD_INSTANCE", "value": "true"}]
-        },
-        {
-            "op": "add",
-            "path": "/spec/config/env/1",
-            "value": {"name": "ARGOCD_CLUSTER_CONFIG_NAMESPACES", "value": "user1-toolings,user2-toolings,user3-toolings,user4-toolings,user5-toolings"}
-        }
-    ]'
-```
-
-### Step 6: Configure Tekton and Monitoring
-
-Optimize Tekton for cost and configure user workload monitoring:
+Disable the affinity assistant for cost optimization, and restart the controller:
 
 ```bash
-# Disable affinity assistant for cost optimization
 oc patch tektonconfig config --type merge -p '{"spec":{"pipeline":{"disable-affinity-assistant":true}}}'
-
-# Configure user workload monitoring
-oc -n openshift-user-workload-monitoring patch configmap user-workload-monitoring-config \
-    --type=merge \
-    -p '{"data": {"config.yaml": "prometheus:\n  logLevel: debug\n  retention: 15d\nalertmanager:\n  enabled: true\n  enableAlertmanagerConfig: true\n"}}'
+oc patch configmap feature-flags -n openshift-pipelines --type merge \
+    -p '{"data":{"disable-affinity-assistant":"true","coschedule":"disabled"}}'
+oc patch configmap config-defaults -n openshift-pipelines --type merge \
+    -p '{"data":{"default-affinity-assistant-pod-template":"","default-pod-template":""}}'
+oc delete pod -l app=tekton-pipelines-controller -n openshift-pipelines
 ```
 
 ## GPU Provisioning (AWS)
 
-If you're running on AWS and need to provision GPU nodes, you can use the machine provisioning script:
+If you're running on AWS and need to add GPU nodes yourself, you can use the machine provisioning script:
 
 ```bash
 ./machineset.sh
@@ -200,36 +209,43 @@ This script supports provisioning various GPU instance types:
 - H100 (p5 instances)
 - L40 instances
 
+Remember to taint the nodes as in the table above.
+
 ## Verify The Installation
 
 After installation completes, verify everything is working:
 
 1. **Check operators are ready**:
     ```bash
-    oc get csv -n openshift-operators
+    oc get csv -A
     ```
 
-2. **Check student namespaces**:
+2. **Check OpenShift AI is ready**:
+    ```bash
+    oc get dscinitialization,datasciencecluster
+    ```
+
+3. **Check the shared models**:
+    ```bash
+    oc get llminferenceservice,inferenceservice -n ai501
+    ```
+
+4. **Check student namespaces**:
     ```bash
     oc get namespaces | grep user
     ```
 
-3. **Check pods in the main namespace**:
-    ```bash
-    oc get pods -n ai501
-    ```
-
-4. **Check Helm releases**:
+5. **Check Helm releases**:
     ```bash
     helm list -n ai501
     ```
 
-5. **Monitor ArgoCD sync status**:
+6. **Monitor ArgoCD sync status**:
     ```bash
     oc get applications.argoproj.io -A   # "applications" alone now also matches the app.k8s.io CRD of RHOAI 3.6
     ```
 
-Log in to the cluster via UI and use `htpasswd` login with your student username and password. You should only see `<USER_NAME>` and `<USER_NAME>-toolings` namespaces.
+Log in to the cluster via UI and use `htpasswd` login with your student username and password. You should only see your own `<USER_NAME>-*` namespaces.
 
 ## Getting the Necessary Links
 

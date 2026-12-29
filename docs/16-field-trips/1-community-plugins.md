@@ -1,6 +1,6 @@
 # 🧩 Field Trip: Community Plugins
 
-> _"Community plugins enable high-velocity experimentation and innovation while keeping the core RHAIE platform stable and supported."_
+> _"Community plugins enable high-velocity experimentation and innovation while keeping the core Red Hat AI Enterprise platform stable and supported."_
 
 Open the OpenShift AI dashboard and look at the bottom of the left menu: **Community plugins**. One is already enabled on your cluster: **Brewet**, a storage browser for S3 buckets and PVCs.
 

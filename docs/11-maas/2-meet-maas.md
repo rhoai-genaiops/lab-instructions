@@ -8,7 +8,7 @@ So our platform team (the AI Engineers) has quietly done something: they **publi
 
 ## 🔍 What the platform team did
 
-Publishing a model that's already running takes three small steps. No GPU is touched and the model doesn't move.
+Publishing a model that's already running takes three small steps. 
 
 1. **Route the model through the MaaS gateway.** The model's `LLMInferenceService` gets a reference to the MaaS gateway, and an annotation that says "callers need an API key". Go to your workbench terminal and have a look:
 
@@ -31,7 +31,7 @@ Publishing a model that's already running takes three small steps. No GPU is tou
     llama32-fp8   Pending
     ```
 
-    `Pending`? The model runs fine, but MaaS says its *governance* isn't complete yet: a published model needs someone allowed to use it **and** someone with a subscription to it. If a classmate already did the next lesson, you may see `Ready` here. Either way, keep reading.
+    `Pending`? The model runs fine, but MaaS says its *governance* isn't complete yet: a published model needs someone allowed to use it **and** someone with a subscription to it. These two models are shared by the whole class, so as soon as anyone creates a subscription (you'll do yours in the next section), they turn `Ready` for everybody. If you see `Ready`, a classmate got there first.
 
     ```bash
     oc get maasmodelref llama32-fp8 -n ai501 -o yaml

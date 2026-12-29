@@ -40,7 +40,7 @@ Be the foreman of the cannery: keep the orders flowing, nobody waits too long, n
 - A one-command install on OpenShift, about 20 minutes to your first request
 
 <p class="warn">
-⚠️ Sardeenz is a fully open source project (Apache 2.0) from Red Hat's AI teams, not a supported Red Hat product.
+⚠️ Sardeenz is a fully open source project (Apache 2.0), not a supported Red Hat product.
 </p>
 
 ## 🔗 Links

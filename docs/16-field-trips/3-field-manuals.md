@@ -1,6 +1,6 @@
 # 📚 Field Trip: Field Manuals
 
-> The shelf for CAI's Field Manuals.
+> The shelf for Red Hat AI Field Manuals.
 
 In this course the platform was ready when you arrived: MaaS was installed, the gateway configured, the models published. Somebody did that work. **Field Manuals** are the notes of the people who do it in the field: step by step, phase by phase, with the commands and the gotchas.
 
