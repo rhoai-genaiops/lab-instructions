@@ -41,11 +41,17 @@ We are specifically looking to automate the top part, how new documents go into 
 
    [🌲 Redwood Digital University website](https://rdu-website-ai501.<CLUSTER_DOMAIN>)
 
-4. Go to your [S4 instance](https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>) and login with your credentials.
+4. Go to your [S4 instance](https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>) and log in with your usual `<USER_NAME>` and `<PASSWORD>`. If you see a disclaimer, click `Accept`.
 
-5. Under `Storage Browser`, select the `documents` bucket and drop the PDF you downloaded (or use `Upload` to pick it from your computer). 
+   ![s4-login](./images/s4-login.png)
+
+5. Under `Storage Browser`, select the `documents` bucket from `Storage Location`, click `Upload Single File`, pick the PDF you downloaded and press `Upload`. 
 
    ![s4-upload-pdf.gif](./images/s4-upload-pdf.gif)
+
+   Your PDF should now be listed in the `documents` bucket:
+
+   ![s4-documents](./images/s4-documents.png)
 
    ![trash-gif](https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExaG5ia3k0bWdiNWNiMDB4cWhid20yYWc2endsdm12aHZ2aHJmdnQwZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ytSUKYKGw054uqCHpP/giphy.gif)
 
@@ -98,7 +104,7 @@ Time to run yet another pipeline!
    It should generate a file called `document-intelligence-rag.yaml` under `backend/rag-pipeline` folder. Download it to your local machine.
    
 
-3. Go to OpenShift AI and enter your `<USER_NAME>-toolings` project. In there, go to `Pipelines` and click `Import pipeline`.
+3. Go to OpenShift AI > `Projects` and enter your `<USER_NAME>-toolings` project. In there, go to the `Pipelines` tab and click `Import pipeline`.
 
    ![import-pipeline](images/import-pipeline.png)
 
@@ -106,11 +112,17 @@ Time to run yet another pipeline!
 
    ![imported-pipeline.png](./images/imported-pipeline.png)
 
-5. Let's start by running it ad-hoc to make sure it works, press on `Actions` in the pipeline view and `Create run`
+5. Let's start by running it ad-hoc to make sure it works, press on `Actions` in the pipeline view and `Create run`.
 
    ![doc-ingest-run.png](./images/doc-ingest-run.png)
 
-6. Give the run a name, like `Ingest physics syllabus`. Scroll down, there are a couple of parameters. The pipeline runs in your toolings namespace, so you need to point the Milvus values to the full addresses of your test and prod databases:
+6. Give the run a name, like `Ingest biotechnology syllabus`.
+
+   OpenShift AI 3.6 can also track pipeline runs in MLflow. Under `MLflow integration`, keep `Enable MLflow experiment tracking` ticked, choose `Create new MLflow experiment` and call it `document-ingestion` (the `Create run` button stays disabled until an experiment is set).
+
+   ![mlflow-run-experiment](images/mlflow-run-experiment.png)
+
+   Scroll down, there are a couple of parameters. The pipeline runs in your toolings namespace, so you need to point the Milvus values to the full addresses of your test and prod databases:
 
    **milvus_uri**: `http://milvus-test.<USER_NAME>-test.svc.cluster.local:19530`
 

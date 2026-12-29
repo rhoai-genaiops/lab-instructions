@@ -20,7 +20,7 @@ Browse the programs in the "Academic Excellence" section, and download the sylla
 
     Doesn't give a very specific or correct answer, does it? Let's try to fix that!
 
-3. Go over to the Knowledge tab, swap RAG to on and add the PDF you downloaded before from the RDU website.  
+3. In the `Settings` panel on the right, go to the `RAG` tab, switch `RAG` on, click `Upload` and add the PDF you downloaded before from the RDU website.  
 
     You will get a modal asking you what chunk length and overlap you want. We will come back to what these are later, but keep them in mind as they are very important settings.  
 
@@ -28,8 +28,10 @@ Browse the programs in the "Academic Excellence" section, and download the sylla
 
     ![upload-doc](./images/upload-doc.png)
 
-    Note: if it's stuck at 50% then just give it a few minutes and refresh the page. It should show up as an Uploaded file when you go to the Knowledge tab after the refresh.
+    Note: if it's stuck at 50% then just give it a few minutes and refresh the page. It should show up under `Uploaded files` in the `RAG` tab after the refresh.
 
-4. Wait for the upload to finish and then try asking the same thing again. Do you get a better answer this time? You should see the response is ✨ grounded ✨ on the PDF you provided :)
+4. Wait for the upload to finish and then try asking the same thing again. Do you get a better answer this time? You should see the response is ✨ grounded ✨ on the PDF you provided :) The little `[1]` is a citation pointing to the chunk of your document the answer came from.
+
+    ![grounded-answer](./images/grounded-answer.png)
 
 Now that we have seen RAG in practice, let's try to implement it into Canopy. For that, continue to RAG basics to understand how `embeddings` work.

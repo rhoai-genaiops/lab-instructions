@@ -8,9 +8,9 @@ Let's do like in the previous chapters and add some evalutions for our agent!
 Just like with summarization and RAG we get traces for our agents as well, which give good insight into which tools were used and in what order.  
 Let's take a look:
 
-1. Go to OpenShift AI -> Develop & train -> Experiments (MLflow) -> **<USER_NAME>-test** Project and click on your `student-assistant` experiment.
+1. Go to OpenShift AI -> `Observe & monitor` -> `Agent traces` -> **<USER_NAME>-test** project and click on your `student-assistant` experiment, then `Traces`.
 
-2. Click on any trace and look at the `Summary` and `Details & Timeline`.
+2. Click on any trace and explore the `Spans` tree on the left: you can see every agent step, model call and tool call (like `search_knowledge_base`) in order.
 
     ![agent-traces](./images/agent-traces.png)
 
@@ -81,6 +81,7 @@ The evaluation pipeline can run unit tests alongside the other evaluations. Let'
     CLUSTER_DOMAIN: <CLUSTER_DOMAIN>
     kfp:
       backendUrl: http://canopy-backend.<USER_NAME>-test.svc.cluster.local:8000
+      llmEndpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000"
     testing:                    # 👈 Add this
       enableUnitTests: true     # 👈 Add this
     ```
@@ -95,7 +96,7 @@ The evaluation pipeline can run unit tests alongside the other evaluations. Let'
     git push
     ```
 
-3. To make sure it was added, go to OpenShift Console -> Pipelines -> canopy-evals-pipeline and see that `tool-unit-tests` is in there.  
+3. To make sure it was added, go to OpenShift Console -> `Pipelines` -> `Pipelines` (in your `<USER_NAME>-toolings` project) -> `canopy-evals-pipeline` and see that `tool-unit-tests` is in there.  
 
     ![unit-test-step.png](images/unit-test-step.png)
 

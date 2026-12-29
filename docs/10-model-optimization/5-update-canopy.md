@@ -10,11 +10,11 @@ The FP8 model is served in the shared `ai501` namespace, at:
 https://llama-32-fp8-kserve-workload-svc.ai501.svc.cluster.local:8000/v1
 ```
 
-1. Find `canopy-backend` under **OpenShift Console** → **Helm** → **Releases** in the `<USER_NAME>-canopy` project and select **Upgrade**.
+1. In the **OpenShift Console**, go to **Ecosystem** → **Helm** (make sure you are in the `<USER_NAME>-canopy` project). On the **Helm releases** tab, click the kebab menu (⋮) next to `canopy-backend` and select **Upgrade**.
 
     ![fp8-backend-upgrade.png](./images/fp8-backend-upgrade.png)
 
-2. In the YAML view, point `summarization` to the FP8 model. We can bump `max_tokens` again too:
+2. Switch to the **YAML view** and point `summarization` to the FP8 model. We can bump `max_tokens` again too:
 
     ```yaml
     summarization:
@@ -40,7 +40,7 @@ https://llama-32-fp8-kserve-workload-svc.ai501.svc.cluster.local:8000/v1
 
     ![fp8-backend-upgrade2.png](./images/fp8-backend-upgrade2.png)
 
-4. Just like with TinyLlama, point the guardrails to the new model as well. Upgrade the `canopy-guardrails` release and set:
+4. Just like with TinyLlama, point the guardrails to the new model as well. Upgrade the `nemo-guardrails-orchestrator` release (**Ecosystem** → **Helm** → ⋮ → **Upgrade**) and set:
 
     ```yaml
     llm:
@@ -119,7 +119,7 @@ Once the backend and the guardrails are running, let's verify Canopy can communi
     git push
     ```
 
-    Do you remember what happens when we make a change in the backend? Yes! Evaluation pipeline kicks off! Navigate to OpenShift console > Pipelines > Pipeline Runs under `<USER_NAME>-toolings` namespace and observe the evaluations. 
+    Do you remember what happens when we make a change in the backend? Yes! Evaluation pipeline kicks off! Navigate to OpenShift Console > `Pipelines` > `Pipelines` > **PipelineRuns** tab in the `<USER_NAME>-toolings` project and observe the evaluations. 
 
 4. You can follow the same steps for **prod** files to move production Canopy to on prem as well!
 

@@ -47,13 +47,13 @@ In another word, the Socratic behavior would be *in the weights*.
 
 Before we can start, we need to give our workbenches some more memory.
 
-1. Go to OpenShift AI Dashboard -> <USER_NAME>-canopy project -> Workbenches
+1. Go to OpenShift AI Dashboard -> **Projects** -> `<USER_NAME>-canopy` -> **Workbenches** tab
 ![userx-project](images/userx-project.png)
 
 2. Edit your workbench by clicking on the ⋮ and then `Edit workbench`
 ![edit-workbench](images/edit-workbench.png)
 
-3. Finally, scroll down to `Deployment size` and change `Memory requests` and `Memory limits` to 8GB each, then click `Update workbench`
+3. Finally, scroll down to `Deployment size`, expand `Customize resource requests and limits` and change `Memory requests` and `Memory limits` to 8 GiB each, then click `Update workbench`
 ![set-memory](images/set-memory.png)
 
 Now you are ready to start running the notebooks!

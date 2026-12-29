@@ -81,7 +81,9 @@ curl -s https://maas.<CLUSTER_DOMAIN>/v1/models -H "Authorization: Bearer $(oc w
 {"data":[],"object":"list"}
 ```
 
-Empty! The models are published and you're even allowed to use them, but you don't see a single one. Open the dashboard's [API keys and subscriptions page](https://rh-ai.<CLUSTER_DOMAIN>/maas/keys-and-subs) and you get the same answer, politely: **Request a subscription**.
+Empty! The models are published and you're even allowed to use them, but you don't see a single one. In the OpenShift AI dashboard, go to **Gen AI studio** → [**API keys**](https://rh-ai.<CLUSTER_DOMAIN>/maas/keys-and-subs) and open the **My subscriptions** tab. You get the same answer, politely: **Request a subscription**.
+
+![maas-no-subscription.png](./images/maas-no-subscription.png)
 
 This is MaaS working as designed: **no subscription, no models**. A permission alone isn't enough; somebody has to give you a budget. Time to change hats. 👩‍💼
 

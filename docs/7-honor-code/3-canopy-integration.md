@@ -14,7 +14,7 @@ NeMo runs the **input rails** on the user's message, calls the LLM itself only i
 
 ## Enable Guardrails in the Backend
 
-1. In your `<USER_NAME>-canopy` environment, go to **Helm > Releases > canopy-backend > Upgrade**. In the YAML view, add the `guardrails` block:
+1. In the OpenShift Console, go to `Ecosystem` -> `Helm` in your `<USER_NAME>-canopy` project, click the kebab menu (⋮) next to `canopy-backend` and select `Upgrade`. In the YAML view, add the `guardrails` block:
 
     ```yaml
     guardrails:   # 👈 Add this block ‼️‼️‼️‼️

@@ -20,11 +20,17 @@ Let's run a small benchmark against the model Canopy uses: 10 grade-school scien
 
 1. In the OpenShift AI dashboard, go to **Develop & train → Evaluations** and select your `<USER_NAME>-canopy` project.
 
-2. Go to **Benchmark collections** and click **Browse all benchmarks**: that's where you find the individual benchmarks of all evaluation frameworks, to run a one-off evaluation.
+    ![evalhub-nav-project](images/evalhub-nav-project.png)
 
-3. Find **Basic science Q&A** (its ID is `arc_easy`). Have a look at the description, then click **Select benchmark**.
+2. Go to **Benchmark collections** and click **Explore** on the **Browse all benchmarks** card: that's where you find the individual benchmarks of all evaluation frameworks, to run a one-off evaluation.
 
-4. In the **Start evaluation run** dialog:
+    ![evalhub-browse-all](images/evalhub-browse-all.png)
+
+3. Type `arc_easy` in the filter to find **Basic science Q&A**. Have a look at the description, then click **Select benchmark**.
+
+    ![evalhub-arc-easy](images/evalhub-arc-easy.png)
+
+4. On the **Start evaluation run** page:
 
     - **Evaluation name:** `llama32-science-quiz`
     - **Model:** open **Choose model** and pick **Other (External endpoint)**, then:
@@ -36,7 +42,11 @@ Let's run a small benchmark against the model Canopy uses: 10 grade-school scien
         {"tokenizer": "unsloth/Llama-3.2-3B-Instruct", "num_examples": 10}
         ```
 
-    - **MLflow Experiment:** choose **Create new experiment** and call it `evalhub-benchmarks`, so the benchmark results stay apart from Canopy's experiments.
+    - **MLflow Experiment:** it defaults to an existing experiment, so switch to **Create new experiment** and call it `evalhub-benchmarks`, so the benchmark results stay apart from Canopy's experiments.
+
+    ![evalhub-run-form-1](images/evalhub-run-form-1.png)
+
+    ![evalhub-run-form-2](images/evalhub-run-form-2.png)
 
     Two things are worth explaining here:
 
@@ -45,9 +55,13 @@ Let's run a small benchmark against the model Canopy uses: 10 grade-school scien
 
     Click **Start evaluation run**.
 
-5. Watch the run go from *Pending* to *Running* to *Completed*.
+5. You land on the **Runs** tab. Watch the run go from *Pending* to *Running* to *Complete*.
 
-6. Open the run. You'll see `acc` and `acc_norm` scores: the share of questions the model got right. Something around 0.7-0.8 out of 10 questions is a decent result for a 3B model, and well above the 0.25 you'd get by guessing one of four answers.
+    ![evalhub-run-completed](images/evalhub-run-completed.png)
+
+6. Click the run name to open it. You'll see `acc` and `acc_norm` scores: the share of questions the model got right. Something around 0.7-0.8 out of 10 questions is a decent result for a 3B model, and well above the 0.25 you'd get by guessing one of four answers.
+
+    ![evalhub-run-results](images/evalhub-run-results.png)
 
     With only 10 questions the score moves a lot from run to run (look at the `stderr` next to it). That's exactly why real benchmark runs use the whole dataset.
 

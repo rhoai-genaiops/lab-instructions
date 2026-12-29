@@ -20,7 +20,7 @@ Let's see this in action before diving into the code!
 
     Without any tools, the model would either refuse or make something up.
 
-4. Now at the `MCP` section, enable `Weather MCP Server` by checking the box.
+4. Now in the `Settings` panel on the right, open the `MCP` tab and enable `Weather-MCP-Server` by checking the box. Click `Save` in the `Connection successful` dialog.
 
     ![playground-weather-mcp.png](./images/playground-weather-mcp.png)
 

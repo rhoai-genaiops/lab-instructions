@@ -29,7 +29,7 @@ By the end of this section, you'll have a better grasp of how to integrate a mod
 
     **Notebook Image:** 
 
-    - Image selection: `AI501 - Custom Code Server` (at the end of the list😌)
+    - Image selection: `AI501 - Custom Code Server` (first in the list😌)
   
     **Deployment size**
     - Hardware profile: `default-profile`

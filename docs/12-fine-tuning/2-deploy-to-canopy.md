@@ -8,13 +8,13 @@ You did the experimenting in your canopy notebooks, and the model is saved in yo
 
 In the previous notebook you pushed your model to the Model Registry, let's go and take a look at how it looks like!
 
-1. Go to OpenShift AI Dashboard -> AI hub -> Models -> Registry
+1. Go to OpenShift AI Dashboard -> **AI hub** -> **Models** -> **Registry** tab. Your `<USER_NAME>-registry` is already selected.
 
   ![model-registry](images/model-registry.png)
 
 2. In here you can see the model you just created a modelcar🚗 for: your newly fine tuned model!
 
-  Go to the `Latest version` (0.0.1) and have a look at the `Model location URI`: `oci://image-registry.openshift-image-registry.svc:5000/<USER_NAME>-canopy/socratic-model:0.0.1`. That's where the model lives, as a container image in the cluster's own registry. You can also see the metadata and details you attached to the model 🤩
+  Click the latest version (`0.0.1`) and have a look at the **Model location** URI on the **Details** tab: `oci://image-registry.openshift-image-registry.svc:5000/<USER_NAME>-canopy/socratic-model:0.0.1`. That's where the model lives, as a container image in the cluster's own registry. You can also see the metadata and details you attached to the model 🤩
 
   ![uri-copy](images/uri-copy.png)
 
@@ -108,9 +108,9 @@ Canopy's test environment uses its own subscription, `<USER_NAME>-canopy-test`. 
 
 Let's get this Socratic tutor fully set up in Canopy!
 
-1. Firstly, let's create the system prompt for our Socratic Tutor. Go to OpenShift AI Dashboard > Gen AI Studio > Prompts under **`<USER_NAME>-toolings`** project.
+1. Firstly, let's create the system prompt for our Socratic Tutor. Go to OpenShift AI Dashboard > **Gen AI studio** > **Prompts** and select the **`<USER_NAME>-toolings`** project.
 
-2. Create a new prompt called `socratic-tutor` and use below prompt:
+2. Click **Create prompt**, name it `socratic-tutor`, keep the **Text** prompt type and use below prompt, then click **Create**:
 
     ```bash
     You are a Socratic tutor. Your role is to guide students to discover answers themselves through thoughtful questions rather than providing direct answers. Ask clarifying questions, prompt critical thinking, and help students explore different angles of their question.

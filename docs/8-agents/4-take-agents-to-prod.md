@@ -11,7 +11,7 @@ An **MCP Gateway** fixes that. It's a single endpoint that sits in front of all 
 
 Let's try it in our experimentation environment first.
 
-1. In your `<USER_NAME>-canopy` environment, go to **Helm > Releases > Create Helm Release**, select `GenAIOps Helm Charts` and choose `MCP Gateway`.
+1. In the OpenShift Console, go to `Ecosystem` -> `Helm` (in your `<USER_NAME>-canopy` project) -> `Create` -> `Helm release`. Tick `GenAIOps Helm Charts` and choose `Mcp Gateway`.
 
 2. In the YAML view, register two servers: the calendar MCP server you deployed earlier, and the weather MCP server that is shared by everyone in the `ai501` namespace:
 
@@ -142,7 +142,7 @@ Let's take all of this to the test environment!
       name: canopy-calendar-mcp-server
     ```
 
-    With `calendarMcpServer.enabled: true` the chart creates the very same `MCPServer` resource you created from the catalog (same image, same configuration, same name), just from Git instead of a click. That's why it will show up in the OpenShift AI dashboard under **MCP servers > Deployed** for your test and prod projects too.
+    With `calendarMcpServer.enabled: true` the chart creates the very same `MCPServer` resource you created from the catalog (same image, same configuration, same name), just from Git instead of a click. That's why it will show up in the OpenShift AI dashboard under `AI hub` > `MCP servers` > **Deployments** for your test and prod projects too.
 
 5. And the MCP Gateway, with the same servers you registered in your canopy environment. Create the folders:
 

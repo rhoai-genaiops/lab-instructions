@@ -25,7 +25,7 @@ The feedback feature is behind a feature flag, just like the other Canopy capabi
 
 Let's directly do this in `test` environment for simplicity.
 
-1. In your workbench, go to your `genaiops-gitos` repo and update `canopy/test/backend/config.yaml` to enable feedback. Let's first pull the changes though:
+1. In your workbench, go to your `genaiops-gitops` repo and update `canopy/test/backend/config.yaml` to enable feedback. Let's first pull the changes though:
 
     ```bash
     cd /opt/app-root/src/genaiops-gitops
@@ -78,7 +78,7 @@ Let's directly do this in `test` environment for simplicity.
    ```bash
    https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN>/
    ```
-4. Paste some text and click **Summarize**
+4. Paste some text into the message box and click **Send 💬**
 
    ```bash
    Collecting constant user feedback is one of the most reliable ways to make sure you're building the right thing—and building it well. It helps you validate assumptions early, catch usability issues before they turn into costly rework, and prioritize improvements based on real-world needs instead of internal guesses. A steady feedback loop also builds trust—when users see their input reflected in updates, they feel heard and become more willing to engage, which strengthens adoption and creates a virtuous cycle of better insights and better outcomes.
@@ -103,15 +103,15 @@ Let's directly do this in `test` environment for simplicity.
 
 Because Canopy already uses MLflow for tracing, feedback is stored **directly on the trace** that produced the response — no separate system needed. Each 👍 or 👎 becomes a `user_satisfaction` assessment attached to the exact span.
 
-1. Go to OpenShift AI Dashboard. Navigate to Develop & train > Experiments (MLflow) > choose **<USER_NAME>-test** as the project and  **summarization** as the experiment > **Traces**
+1. Go to OpenShift AI Dashboard. Navigate to `Observe & monitor` > `Agent traces` > choose **<USER_NAME>-test** as the project and **summarization** as the experiment > **Traces**
 
 2. You'll see each conversation as a trace. Click on any trace to open it.
 
-3. In the trace detail view, look for the **Assessments** panel. You'll see the `user_satisfaction` feedback as `True` (for thumbs up) or `False` (for thumbs down).
+3. In the trace detail view, click `Assess` in the top right corner to open the **Assessments** panel. You'll see the `user_satisfaction` feedback as `True` (for thumbs up) or `False` (for thumbs down).
 
    ![mlflow-trace-feedback.png](./images/mlflow-trace-feedback.png)
 
-4. You can also get a more general feeling by adding the `user_satisfaction` Column on the `Traces` view. 
+4. You can also get a more general feeling from the `user_satisfaction` column on the `Traces` view (scroll the table to the right if you don't see it).
 
 This is quite powerful because the feedback sits right next to the full prompt, response, latency, and model metadata.
 
@@ -127,11 +127,11 @@ But here's the catch: how do you know your improved prompt doesn't *regress* on 
 
 2. In MLflow, filter your traces for negative feedback (Assessment `user_satisfaction = false`). These are your problem cases.
 
-3. Build an evaluation dataset from those traces like we did before. Select one of those traces and create an `expectation` with the assessment of `expected_result` as in like a better summary, Then add it to evaluation dataset.
+3. Build an evaluation dataset from those traces like we did before. Open one of those traces, click `Assess`, then under `Expectations` click `+ Add expectation`. Use `expected_result` as the Name, `String` as the Data Type, and write a better summary as the Value. Click `Create`, then click the `Add to dataset` icon (the database icon) at the top of the trace.
 
    ![mlflow-add-trace-expectation-evals.png](./images/mlflow-add-trace-expectation-evals.png)
 
-4. Then `Create dataset`, and name it as `eval`. Then select the this `eval` dataset and `Export` the traces there.
+4. Click `Create dataset` and name it `eval`. Then tick the `eval` dataset and click `Export` to add the trace to it.
 
    ![mlflow-add-trace-evals-2.png](./images/mlflow-add-trace-evals-2.png)
 
@@ -156,11 +156,11 @@ But here's the catch: how do you know your improved prompt doesn't *regress* on 
 
 4. As the human in the loop, review what responses the user was not happy with and add expectations to the traces -- what a good summary should look like for each case. This turns real user dissatisfaction into concrete test cases.
 
-5. Now iterate on your system prompt. Change your summarization prompt from OpenShift AI Dashboard > Gen AI studio > Prompts > **<USER_NAME>-toolings** > summarization and create a new one. 
+5. Now iterate on your system prompt. Change your summarization prompt from OpenShift AI Dashboard > Gen AI studio > Prompts > **<USER_NAME>-toolings** > summarization and click `Create prompt version`. 
 
 6. And do you remember what happens when we create a new prompt here? YES! The evaluation pipeline kicks off and runs against all the evaluation dataset we have, including the one we just created! 
 
-7. After the pipeline finishes succesfully, you can go to MLflow Evaluation runs under **<USER_NAME>-toolings** and see the results.
+7. After the pipeline finishes successfully, you can go to `Agent traces` > **<USER_NAME>-toolings** > summarization > `Evaluation runs` and see the results.
 
 ## A/B Testing: Data-Driven Prompt Engineering
 
@@ -172,11 +172,11 @@ This uses a **champion/challenger** pattern: your current prompt is the **champi
 
 ### Set Up the Champion/Challenger Prompts
 
-1. First, let's mark your current prompt as the **champion** in MLflow. Add `champion` alias to your current prompt version in **<USER_NAME>-toolings** project for `summarization`. 
+1. First, let's mark your current prompt as the **champion** in MLflow. Go to Gen AI studio > Prompts > **<USER_NAME>-toolings** > `summarization`, select the version that currently has the `prod` alias, click the pencil icon next to `Aliases`, add `champion` and click `Save aliases`.
 
    ![champ-prompt.png](./images/champ-prompt.png)
 
-2. Now create your challenger prompt and register it as a new version. The new version automatically gets the `latest` alias. Your `champion` alias is untouched.
+2. Now create your challenger prompt with `Create prompt version`. The new version automatically becomes `latest`. Your `champion` alias is untouched.
 
 3. Update `genaiops-gitops/canopy/test/backend/config.yaml` to enable A/B testing. Point Prompt A at `champion` and tell the A/B config to use `latest` as the challenger:
 
@@ -221,13 +221,13 @@ This uses a **champion/challenger** pattern: your current prompt is the **champi
    https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN>/
    ```
 
-6. Paste some text and click **Summarize**
+6. Paste some text and click **Send 💬**
 
    ```bash
    Collecting constant user feedback is one of the most reliable ways to make sure you're building the right thing—and building it well. It helps you validate assumptions early, catch usability issues before they turn into costly rework, and prioritize improvements based on real-world needs instead of internal guesses. A steady feedback loop also makes product quality more resilient over time: as user expectations, workflows, and constraints change, feedback acts like an early-warning system that surfaces friction, confusion, and missing capabilities. Just as importantly, it builds trust—when users see their input reflected in updates, they feel heard and become more willing to engage, which strengthens adoption and creates a virtuous cycle of better insights and better outcomes.
    ```
 
-7. When you click `Summarize`, two columns should appear: **Response A** and **Response B** -- both stream simultaneously from different prompts
+7. When you click `Send 💬`, two columns should appear: **Response A** and **Response B** -- both stream simultaneously from different prompts
 
    ![ab-testing.png](./images/ab-testing.png)
 
@@ -238,9 +238,9 @@ This uses a **champion/challenger** pattern: your current prompt is the **champi
    > ⚠️ **Note:** If you don't see this or see an error, restart the `canopy-ui` pod inside of the `<USER_NAME>-test` namespace in OpenShift. Easiest way to do this is just to delete the pod
    ![delete-pod-for-feedback.png](./images/delete-pod-for-feedback.png)
 
-8. Pick your preference and try a couple more to generate some data. The system records which actual prompt won as an `ab_preference` assessment on each trace in MLflow. (You can select the `ab_preference` from the Columns list.)
+8. Pick your preference and try a couple more to generate some data. The system records which actual prompt won as an `ab_preference` assessment on each trace in MLflow.
 
-9. Go back to **MLflow → Traces**. Each A/B response generates its own trace with an `ab_preference` assessment: `true` for the winner, `false` for the loser. You can filter traces by this to see which prompt consistently wins.
+9. Go back to `Agent traces` > **<USER_NAME>-test** > summarization > **Traces**. Each A/B response generates its own trace with an `ab_preference` assessment: `true` for the winner, `false` for the loser. You can filter traces by this to see which prompt consistently wins.
 
    > ⚠️ **Note:** We randomize which prompt is displayed as A or B in the frontend to avoid positioning bias, but then map it to the correct `champion` or `challenger` when logging feedback. This means if you press "A is better" you might see that the challenger gets the win in MLflow -- because it was really the challenger underneath disguising as A for the user 🥷
 

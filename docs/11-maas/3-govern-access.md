@@ -87,7 +87,11 @@ And your subscription, with its budget:
 curl -s https://maas.<CLUSTER_DOMAIN>/v1/subscriptions -H "Authorization: Bearer $(oc whoami -t)" | python3 -m json.tool
 ```
 
-Refresh the [API keys and subscriptions page](https://rh-ai.<CLUSTER_DOMAIN>/maas/keys-and-subs): your subscription and its models are there too. The platform team didn't have to do anything: the published models and the permission were ready, and your subscription completed the picture.
+Refresh **Gen AI studio** → [**API keys**](https://rh-ai.<CLUSTER_DOMAIN>/maas/keys-and-subs) → **My subscriptions**: your `Canopy (<USER_NAME>)` subscription is there too. Expand it to see its models and their token limits.
+
+![maas-subscription.png](./images/maas-subscription.png)
+
+ The platform team didn't have to do anything: the published models and the permission were ready, and your subscription completed the picture.
 
 <p class="tip">
 💡 <b>Governance in Git.</b> Who has access to which model, and how much, is now a file in a repository: reviewed, versioned and auditable. Want to give Canopy more tokens? That's a one-line change and a push. You'll do exactly that in the next lesson.

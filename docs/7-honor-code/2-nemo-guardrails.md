@@ -17,7 +17,7 @@ The rules themselves are written in **Colang** — a simple domain-specific lang
 
 ## Deploy NeMo Guardrails
 
-1. In your `<USER_NAME>-canopy` environment, go to **Helm > Releases > Create Helm Release** and select `GenAIOps Helm Charts` to find the `NeMo Guardrails Orchestrator` chart.
+1. In the OpenShift Console, go to `Ecosystem` -> `Helm` (make sure you are in the `<USER_NAME>-canopy` project) -> `Create` -> `Helm release`. Tick `GenAIOps Helm Charts`, type `nemo` in the filter and select the `Nemo Guardrails Orchestrator` chart.
 
     ![nemo-guardrails-helm.png](./images/nemo-guardrails-helm.png)
 

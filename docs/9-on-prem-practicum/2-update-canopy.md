@@ -4,11 +4,11 @@ Now that we have a model running locally, it's time to connect Canopy to it. Can
 
 ## 🌳 Point Canopy to TinyLlama
 
-1. Find `canopy-backend` under **OpenShift Console** → **Helm** → **Releases** in the `<USER_NAME>-canopy` project and select **Upgrade**.
+1. In the **OpenShift Console**, go to **Ecosystem** → **Helm** (make sure you are in the `<USER_NAME>-canopy` project). On the **Helm releases** tab, click the kebab menu (⋮) next to `canopy-backend` and select **Upgrade**.
 
     ![tiny-backend-upgrade.png](./images/tiny-backend-upgrade.png)
 
-2. Let's evaluate the summarization use case with the new model. In the YAML view, update the `summarization` block (and lower `max_tokens` because TinyLlama can't handle as much as before 😅). The model lives in the same namespace as the backend, so its short service name is enough:
+2. Let's evaluate the summarization use case with the new model. Switch to the **YAML view** and update the `summarization` block (and lower `max_tokens` because TinyLlama can't handle as much as before 😅). The model lives in the same namespace as the backend, so its short service name is enough:
 
     ```yaml
     summarization:
@@ -32,7 +32,7 @@ Now that we have a model running locally, it's time to connect Canopy to it. Can
 
 3. Click **Upgrade** to apply the changes.
 
-4. Remember the flow from the Honor Code chapter: with guardrails on, the backend sends each chat message to NeMo Guardrails, and NeMo calls the model once the input rails pass. So NeMo needs to know about TinyLlama too. Find the `canopy-guardrails` release under **Helm** → **Releases**, select **Upgrade**, and in the YAML view set the model NeMo calls:
+4. Remember the flow from the Honor Code chapter: with guardrails on, the backend sends each chat message to NeMo Guardrails, and NeMo calls the model once the input rails pass. So NeMo needs to know about TinyLlama too. Back in **Ecosystem** → **Helm**, click the kebab menu (⋮) next to the `nemo-guardrails-orchestrator` release (the one you installed in the Honor Code chapter), select **Upgrade**, and in the YAML view set the model NeMo calls:
 
     ```yaml
     llm:

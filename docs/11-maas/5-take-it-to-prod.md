@@ -38,7 +38,7 @@ In order to do that, we need to give what is the secret that it needs to seal:
     git add . && git commit -m "🎟️ MaaS subscription for Canopy test" && git push
     ```
 
-    Once Argo CD has synced the new `maas-subscription-test` app, create a key called `canopy-test` on the [API keys and subscriptions page](https://rh-ai.<CLUSTER_DOMAIN>/maas/keys-and-subs), and pick your **`<USER_NAME>-canopy-test`** subscription. Then go back to your workbench and expose it to a variable:
+    Once Argo CD has synced the new `maas-subscription-test` app, create a key called `canopy-test` in **Gen AI studio** → [**API keys**](https://rh-ai.<CLUSTER_DOMAIN>/maas/keys-and-subs), pick your **`Canopy test (<USER_NAME>)`** subscription and `Use max value of 90 days` as expiration, just like before. Then go back to your workbench and expose it to a variable:
 
     ```bash
     api_token="paste-your-canopy-test-key-here"
@@ -225,7 +225,7 @@ Well, test first.
     git push
     ```
 
-    Do you remember what happens when we make a change in the backend? Yes! Evaluation pipeline kicks off! Navigate to OpenShift console > Pipelines > Pipeline Runs under `<USER_NAME>-toolings` namespace and observe the evaluations.
+    Do you remember what happens when we make a change in the backend? Yes! Evaluation pipeline kicks off! Navigate to OpenShift Console > `Pipelines` > `Pipelines` > **PipelineRuns** tab in the `<USER_NAME>-toolings` project and observe the evaluations.
 
 4. Open the [Canopy UI in test](https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN>) and give the Student Assistant a spin.
 

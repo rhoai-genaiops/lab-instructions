@@ -30,11 +30,25 @@ Let's create a key just for Canopy's experimentation environment.
 | Share one key with the team | Who's using what? Revoke it and everyone breaks |
 | **One key per app and environment** | ✅ Clean tracking, easy rotation, revoke one without touching the others |
 
-1. Open the [API keys and subscriptions page](https://rh-ai.<CLUSTER_DOMAIN>/maas/keys-and-subs) in the OpenShift AI dashboard and click **Create API key**.
+1. In the OpenShift AI dashboard, go to **Gen AI studio** → [**API keys**](https://rh-ai.<CLUSTER_DOMAIN>/maas/keys-and-subs) and click **Create API key**.
 
-2. Name it `canopy-experiments`, pick your `<USER_NAME>-canopy` subscription and create it.
+2. Fill in the form:
 
-3. Copy the key (it starts with `sk-oai-`). **You only see it once**, so keep it somewhere for the next steps.
+    - **Name:** `canopy-experiments`
+    - **Subscription:** `Canopy (<USER_NAME>)`. The dialog shows the models the key will work with.
+    - **Expiration:** choose `Use max value of 90 days`. The default date is tomorrow, and you don't want Canopy to lose its key overnight 😅
+
+    ![maas-create-key.png](./images/maas-create-key.png)
+
+    Click **Create API key**.
+
+3. Copy the key (it starts with `sk-oai-`) with the copy button. **You only see it once**, so keep it somewhere for the next steps. Then tick `I copied my API key...` and click **Close**.
+
+    ![maas-key-created.png](./images/maas-key-created.png)
+
+    Your key is now listed as `Active` on the **API keys** tab:
+
+    ![maas-keys-list.png](./images/maas-keys-list.png)
 
     <p class="tip">
     💡 You can also create keys with the MaaS API, which is handy in scripts:
@@ -107,10 +121,10 @@ What happens when an app uses more than its budget? Put your 👩‍💼 Service
     ```
 
     ```
-    200 200 200 429 429 429
+    200 200 200 200 429 429
     ```
 
-    After a few calls the gateway answers `429 Too Many Requests`. The request never reached the GPU: the budget was checked at the door. Wait a minute and the budget is back.
+    After a few calls (the exact number depends on the length of the answers) the gateway answers `429 Too Many Requests`. The request never reached the GPU: the budget was checked at the door. Wait a minute and the budget is back.
 
     <p class="tip">
     💡 Creating more keys doesn't help: the budget belongs to the subscription, not to the key.
@@ -127,20 +141,22 @@ What happens when an app uses more than its budget? Put your 👩‍💼 Service
       --from-literal=api_key="${MAAS_API_KEY}"
     ```
 
-2. First NeMo. Find `canopy-guardrails` under **OpenShift Console** → **Helm** → **Releases** in the `<USER_NAME>-canopy` project and select **Upgrade**. In the YAML view, point the main model at MaaS and tell NeMo where the key is:
+2. First NeMo. In the **OpenShift Console**, go to **Ecosystem** → **Helm** in the `<USER_NAME>-canopy` project, click the kebab menu (⋮) next to `nemo-guardrails-orchestrator` and select **Upgrade**. In the YAML view, point the main model at MaaS and tell NeMo where the key is:
 
     ```yaml
-    apiKeySecret:                 # 👈 add this block ❗️❗️❗️
-      name: canopy-maas-key
+    apiKeySecret:
       key: api_key
+      name: canopy-maas-key                                 # 👈 update this ❗️❗️❗️
     llm:
       baseUrl: "https://maas.<CLUSTER_DOMAIN>/v1"           # 👈 update this ❗️❗️❗️
       model: publishers/ai501/models/llama32-fp8            # 👈 update this ❗️❗️❗️
     ```
 
+    ![maas-nemo-upgrade.png](./images/maas-nemo-upgrade.png)
+
     Leave the `judge` as it is: the "self check" rail can keep calling the model on its internal address. Click **Upgrade**. NeMo restarts with the new configuration.
 
-3. Then the backend. Find `canopy-backend` in the same place and select **Upgrade**. In the YAML view, tell the backend where the key is, and use the MaaS model ID for both summarization and the guardrails (NeMo uses the model name the backend sends, so they must match). Keep everything else as it is:
+3. Then the backend. Click the kebab menu (⋮) next to `canopy-backend` in the same place and select **Upgrade**. In the YAML view, tell the backend where the key is, and use the MaaS model ID for both summarization and the guardrails (NeMo uses the model name the backend sends, so they must match). Keep everything else as it is:
 
     ```yaml
     modelApiKey:                  # 👈 add this block ❗️❗️❗️

@@ -10,7 +10,7 @@ Here you all **share a single llama-3.2 model** deployed in the `ai501` namespac
 
 The vLLM inference engine powering this shared model automatically exports metrics about token generation, request processing, and model performance. These metrics flow into Prometheus automatically as the model is part of OpenShift AI's managed infrastructure.
 
-> If you're curious about the technical details, you can see the InferenceService configuration [here](https://github.com/rhoai-genaiops/deploy-lab/blob/main/student-content/templates/cloud-model/inferenceservice.yaml#L33) - this defines how the llama-3.2 model is deployed and exposed.
+> If you're curious about the technical details, you can see the LLMInferenceService configuration [here](https://github.com/rhoai-genaiops/deploy-lab/blob/main/student-content/templates/cloud-model/llminferenceservice.yaml) - this defines how the llama-3.2 model is deployed and exposed.
 
 ### Exploring vLLM Metrics in RHOAI Prometheus
 
@@ -76,20 +76,20 @@ Let's deploy a Grafana instance in your toolings namespace to support the end-to
     git push
     ```
 
-4. Once this change has been sync'd (you can check this in Argo CD), let's login to Grafana by clicking [here](https://canopy-grafana-route-<USER_NAME>-toolings.<CLUSTER_DOMAIN>) and view the predefined dashboards for canopy. Alternatively, you can use the run the below command in your code-server workbench terminal:
+4. Once this change has been synced (you can check this in Argo CD), let's log in to Grafana by clicking [here](https://canopy-grafana-route-<USER_NAME>-toolings.<CLUSTER_DOMAIN>) and view the predefined dashboards for canopy. Alternatively, you can run the below command in your code-server workbench terminal:
 
     ```bash
     # get the route and open it in your browser
     echo https://$(oc get route canopy-grafana-route --template='{{ .spec.host }}' -n <USER_NAME>-toolings)
     ```
 
-    Use your OpenShift credentials and click `Allow selected permissions` to log in.
+    Click `Log in with OpenShift`, use your OpenShift credentials and click `Allow selected permissions` to log in.
 
 > If ArgoCD gets stuck while syncing, click on Synching, Terminate the sync, and then manually sync the `canopy-grafana-sa-token` object by clicking the 3 dots and triggering a sync for that CR object.
 
    ![Grafana Issue 1](./images/grafana-argocd-issue.png)
 
-5. Create a connection to the Prometheus data source: navigate to **Connections** → **Data sources** then choose **UWM Prometheus** scroll down and click **Save & test**.
+5. Create a connection to the Prometheus data source: navigate to **Connections** → **Data sources**, choose **UWM Prometheus** (it's already marked as `default`), scroll down to the bottom and click **Save & test**. You should see `Successfully queried the Prometheus API.`
 
    ![Grafana Data Source 1](./images/grafana-data-source1.png)
 
@@ -98,17 +98,17 @@ Let's deploy a Grafana instance in your toolings namespace to support the end-to
    _If you don't see the data sources, that means they haven't synced yet. Just refresh the page a couple of times :)_
 
 
-6. To view the dashboards, navigate to **Dashboards** → **Browse** and look for the `<USER_NAME>-toolings Canopy Dashboards` folder.
+6. To view the dashboards, navigate to **Dashboards** in the left menu and expand the `<USER_NAME>-Toolings Canopy Dashboards` folder.
 
    ![Obsv 1](./images/metrics1.png)
 
    _If you don't see all the dashboards, that means they haven't synced yet. Just refresh the page a couple of times :)_
 
-7. Click the **Canopy Backend Metrics Dasboard**, and then select `UWM Prometheus` as the data source to view the dashboard for the backend service metrics.
+7. Click the **Canopy Backend Metrics Dashboard**. Make sure `UWM Prometheus` is selected in the `datasource` dropdown at the top (it's the default) to view the dashboard for the backend service metrics.
 
    ![Select Datasource](./images/dashboard-ds.png)
 
-   You can explore the other dashboards in a similar fashion by selecting the `UWM Prometheus` datasource. Note that some of the dashboards maybe empty because you have not invoked the corresponding services.
+   You can explore the other dashboards in a similar fashion with the `UWM Prometheus` datasource. Note that some of the dashboards maybe empty because you have not invoked the corresponding services.
 
 If you want to further explore the dashboards in depth, please check the [Extra Credits](6-observability/6-extra-credit-metrics-dashboard) section 🤓
 

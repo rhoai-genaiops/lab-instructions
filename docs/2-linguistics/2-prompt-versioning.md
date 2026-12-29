@@ -28,7 +28,7 @@ We are going to store our prompts on our Prompt Registry, add notes, tags, etc w
 
     ![prompt-registry.png](./images/prompt-registry.png)
 
-2. Click `Create prompt` and call it: `summarization`. 
+2. Click `Or create a prompt manually` and call it: `summarization`. 
 
     ```bash
     summarization

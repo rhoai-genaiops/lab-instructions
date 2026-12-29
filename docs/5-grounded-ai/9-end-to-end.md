@@ -33,11 +33,11 @@ Let's deploy the Tekton pipeline by creating a folder under `genaiops-gitops/too
     ```
 
 4. This pipeline will give you a webhook to add to S4 so that when we upload a file, S4 can trigger the Tekton pipeline.  
-Go to S4 ([https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>](https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>)) > `Storage` and click the bell icon 🔔 next to the `documents` bucket to open `Bucket Notifications`.
+Go to S4 ([https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>](https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>)) > `Storage Management` and click the bell icon 🔔 next to the `documents` bucket to open `Bucket Notifications`.
 
     ![s4-webhook-1.png](./images/s4-webhook-1.png)
 
-5. Click `Add Notification` and fill out the form:
+5. Click `Add Notification` and fill out the form (untick `Object Removed`, we only care about new files):
 
     **Endpoint URL:** `http://el-canopy-doc-ingestion-event-listener.<USER_NAME>-toolings.svc.cluster.local:8080`
 
@@ -49,15 +49,15 @@ Go to S4 ([https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>](https://s4-<USER_NA
 
 6. That's it, no restart needed 🙌 From now on, every file created in the `documents` bucket sends an event to the Tekton event listener.
 
-7. Now, you can download yet another syllabus that your choice from [RDU website](https://rdu-website-ai501.<CLUSTER_DOMAIN>) and upload it to `documents` bucket. You need to go to `Storage Browser` > `documents` for it.
+7. Now, you can download yet another syllabus that your choice from [RDU website](https://rdu-website-ai501.<CLUSTER_DOMAIN>) and upload it to `documents` bucket. You need to go to `Storage Browser`, pick `documents` as the `Storage Location` and use `Upload Single File`.
 
     ![s4-upload-pdf.gif](./images/s4-upload-pdf.gif)
 
-8. After you upload the PDF, go to `OpenShift console` > `Pipelines` and observe that a pipeline is triggered.
+8. After you upload the PDF, go to OpenShift Console > `Pipelines` > `Pipelines` > `canopy-doc-ingestion-pipeline` > `PipelineRuns` (in your `<USER_NAME>-toolings` project) and observe that a pipeline is triggered.
 
     ![rag-tekton-pipeline.png](./images/rag-tekton-pipeline.png)
 
-9. And if you go back to the OpenShift AI console, you'll see that `doc-ingestion` Kubeflow Pipeline is running:
+9. And if you go back to the OpenShift AI dashboard > `Develop & train` > `Pipelines` > `Runs` (in `<USER_NAME>-toolings`), you'll see that the `document-intelligence-rag` Kubeflow Pipeline is running:
 
     ![rag-kfp-pipelinerun.png](./images/rag-kfp-pipelinerun.png)
 

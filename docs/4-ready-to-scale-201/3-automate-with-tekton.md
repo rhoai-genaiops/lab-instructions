@@ -32,7 +32,7 @@ We also need to set up our pipeline server for our `toolings` namespace, but thi
     git commit -m  "🪈 Set up our pipeline server 🪈"
     git push 
     ```
-5. As soon as it's ready, you can go to `OpenShift AI` -> `Projects` -> `<USER_NAME>-toolings` -> `Pipelines` and see that it's available to start importing pipelines:  
+5. As soon as it's ready, you can go to `OpenShift AI` -> `Projects` -> `<USER_NAME>-toolings` -> `Pipelines` and see that the pipeline server is up. OpenShift AI already adds a few ready-made AutoML and AutoRAG pipelines here, and you can import your own:  
 
     ![dspa-ready](images/dspa-ready.png)
 
@@ -72,7 +72,7 @@ We will be triggering it from a Tekton Pipeline, where we both will have a step 
     git push
     ```
 
-4. Now let's look at it by going to the `OpenShift Dashboard` -> `Pipelines` -> `<USER_NAME>-toolings` -> `canopy-evals-pipeline`.
+4. Now let's look at it by going to the OpenShift Console -> `Pipelines` -> `Pipelines`, select the `<USER_NAME>-toolings` project and click `canopy-evals-pipeline`.
 
     You can see that all it does is a simple `git clone` followed by starting the Kubeflow pipeline.  
 
@@ -121,17 +121,17 @@ We will be triggering it from a Tekton Pipeline, where we both will have a step 
 
     ![new-prompt-toolings.png](./images/new-prompt-toolings.png)
 
-12. Observe that the Tekton pipeline has kicked off. Now, as the human in the loop, you can not just test the Canopy in the test environment, but also see the eval results and decide whether this prompt is good to go to production.
+12. Observe that the Tekton pipeline has kicked off (OpenShift Console -> `Pipelines` -> `Pipelines` -> `canopy-evals-pipeline` -> `PipelineRuns`). Now, as the human in the loop, you can not just test the Canopy in the test environment, but also see the eval results and decide whether this prompt is good to go to production.
 
     ![new-prompt-eval-pipeline.png](./images/new-prompt-eval-pipeline.png)
 
-13. When the pipeline finish, in OpenShift AI Dashboard, go to `Experiments (MLFlow)` > select **<USER_NAME>-toolings** as the project > `summarization` > `Evaluation runs` and check the latest evaluation result based on your latest prompt. 
+13. When the pipeline finish, in OpenShift AI Dashboard, go to `Observe & monitor` > `Agent traces` > select **<USER_NAME>-toolings** as the project > `summarization` > `Evaluation runs` and check the latest evaluation result based on your latest prompt. 
 
     ![eval-results.png](./images/eval-results.png)
 
     And you can also check the GuideLLM results stored in the S3 bucket as an artifact under the `test-results` bucket. 
 
-    Go to the S4 UI, log in with your credentials and open `Storage Browser` > `test-results`: [https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>/browse/test-results](https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>/browse/test-results)
+    Go to the S4 UI, log in with your `<USER_NAME>` and `<PASSWORD>` and open `Storage Browser` > `test-results`: [https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>/browse/test-results](https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>/browse/test-results). The GuideLLM reports are in the `latest` folder.
 
     ![guidellm-results.png](./images/guidellm-results.png)
 
@@ -177,7 +177,7 @@ You ran your evals, you look at the GuideLLM results, everything looks good enou
     git push
     ```
 
-    Check `OpenShift Dashboard` -> `Pipelines` -> `<USER_NAME>-toolings` -> `prompt-promotion-pipeline` that was synced by Argo CD.
+    Check OpenShift Console -> `Pipelines` -> `Pipelines` -> `<USER_NAME>-toolings` -> `prompt-promotion-pipeline` that was synced by Argo CD.
 
     ![prompt-promotion-pipeline.png](./images/prompt-promotion-pipeline.png)
 
@@ -186,13 +186,13 @@ You ran your evals, you look at the GuideLLM results, everything looks good enou
     ![mlflow-webhook-notebook2.png](./images/mlflow-webhook-notebook2.png)
 
 
-5. Then let's test this out! OpenShift AI Dashboard > Gen AI studio > Prompts and select `<USER_NAME>-toolings` as project. Go to `summarization` and add `prod` alias to the latest one.
+5. Then let's test this out! OpenShift AI Dashboard > Gen AI studio > Prompts and select `<USER_NAME>-toolings` as project. Go to `summarization`, select the latest version, click `Add` next to `Aliases:`, type `prod` and hit `Save aliases`. It moves the `prod` alias from the older version to this one.
 
     ![add-alias.png](./images/add-alias.png)
 
     ![add-alia-2.png](./images/add-alias-2.png)
 
-6. Watch that the pipeline is running in OpenShift console > Pipelines > under `<USER_NAME>-toolings` project.
+6. Watch that the pipeline is running in OpenShift Console > `Pipelines` > `Pipelines` > under `<USER_NAME>-toolings` project. Open the run and check the `Logs` of `update-prod-prompt`.
 
     ![prompt-promotion-pipeline-run.png](./images/prompt-promotion-pipeline-run.png)
 
@@ -211,9 +211,9 @@ You can grow your evaluation dataset from MLflow traces, just like you did in th
 
 For example, to add traces from your production environment to the eval dataset:
 
-1. Go to **OpenShift AI Dashboard** > **Experiments (MLflow)** and select `<USER_NAME>-prod`.
+1. Go to **OpenShift AI Dashboard** > **Observe & monitor** > **Agent traces** and select `<USER_NAME>-prod`.
 2. Open **summarization** > **Traces** and pick a trace.
-3. Click **Show assessments** > **Add expectations** (e.g., `length` = `200`).
+3. Click **Assess** > **Add expectation** (e.g., `length` = `200`).
 4. Click **Add to dataset** and select the existing `eval` dataset, then **Export**.
 
 

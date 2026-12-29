@@ -44,7 +44,7 @@ Your Canopy UI is the user facing interface - the web application where users as
 
 <!-- TODO: Add autoinstrumentation explanation also here. Canopy UI/Backend relies also in the auto-instrumentation to publish some metrics -->
 
-1. In Grafana, navigate to **Dashboards → Browse → `<USER_NAME>-toolings Canopy Dashboards`**
+1. In Grafana, navigate to **Dashboards** and expand the **`<USER_NAME>-Toolings Canopy Dashboards`** folder
 
 2. Open the **Canopy UI Metrics Dashboard**:
 
@@ -54,7 +54,7 @@ Your Canopy UI is the user facing interface - the web application where users as
 
 3. **Generate Traffic to See Metrics**: If the dashboard is empty, open your Canopy UI in test environment and interact with it.
 
-   For example, copy paste a large text and click the **Summarize** button 3-5 times. This generates traffic through the entire stack (UI → Backend → model) and populates all panels including "Backend Request Duration".
+   For example, copy paste a large text into the Summarization chat and click **Send 💬** 3-5 times. This generates traffic through the entire stack (UI → Backend → model) and populates all panels including "Backend Request Duration".
 
    Wait 10-15 seconds for Prometheus to scrape the metrics, then refresh the Grafana dashboard.
 

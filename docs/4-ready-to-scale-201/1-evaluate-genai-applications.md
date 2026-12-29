@@ -12,13 +12,17 @@ This is where we are going to utilize MLflow's Tracing capabilities. We will go 
 
 ## MLflow tracing
 
-1. Go to OpenShift AI > `Develop & train` > `Experiments (MLflow)` and select `<USER_NAME>-canopy`. Click `summarization` as the experiment.
+1. Go to OpenShift AI > `Observe & monitor` > `Agent traces` and select `<USER_NAME>-canopy`. Click `summarization` as the experiment.
 
     ![mlflow-traces.png](./images/mlflow-traces.png)
 
 2. Select `Traces` from the menu. Do the prompts look familiar? 🙃 
 
     ![mlflow-traces-2.png](./images/mlflow-traces-2.png)
+
+    <p class="warn">
+        ⛷️ <b>NOTE</b> ⛷️ - You can collapse the left menu to get a better view on the traces.
+    </p>
 
 3. Click one of them. It's magic! You are able to see what was the system prompt, what was the user prompt, and what was the response from the model in such a neat way.
 
@@ -49,19 +53,19 @@ For example, one scorer we will use is to make sure that the summarized text is 
 
 Let's see this in action!
 
-1. Go to Experiments (MLflow) -> **<USER_NAME>-canopy** -> `summarization` -> Traces
+1. Go to `Agent traces` -> **<USER_NAME>-canopy** -> `summarization` -> `Traces`
 
     ![traces](./images/traces.png)
 
 2. Pick your favorite trace by clicking on it.
 
-3. Press `Show assessments` in the top left corner 
+3. Press `Assess` in the top right corner of the trace
 
     ![show-assessments](./images/show-assessments.png)
 
-4. Press `+ Add expectations` and add one with:
+4. Under `Expectations`, press `+ Add expectation` and add one with:
 
-    - Assessment Name: `length`
+    - Name: `length`
     - Data Type: `Number`
     - Value: `200`
     - Rationale: _Whatever you feel like adding 🧙‍♂️_
@@ -70,31 +74,31 @@ Let's see this in action!
 
     ![expectation](./images/expectation.png)
 
-    This will create a key, value pair (Assessment Name, Value) which we later can fetch in our scorer to see if the number of characters in the response is less than 200 :)
+    This will create a key, value pair (Name, Value) which we later can fetch in our scorer to see if the number of characters in the response is less than 200 :)
 
-5. Now, we just need to add this trace to our evaluation dataset by clicking on the `+ Add to dataset` button at the top.
+5. Now, we just need to add this trace to our evaluation dataset by clicking on the `Add to dataset` icon (the database icon) at the top of the trace.
 
     ![add-to-dataset](./images/add-to-dataset.png)
 
-6. Create a new dataset, call it `eval`.
+6. Click `Create dataset` and call it `eval`.
 
     ![create-dataset](./images/create-dataset.png)
 
-7. Finally, select the new dataset and press `Export` to add our trace to this dataset. Congrats, you just created your first evaluation dataset 😊
+7. Finally, tick the new dataset and press `Export` to add our trace to this dataset. Congrats, you just created your first evaluation dataset 😊
 
     ![add-to-eval-dataset.png](./images/add-to-eval-dataset.png)
 
-8. If you go back out of the trace and into `Datasets`, you should now see the eval dataset with the single trace and expectation in it.
+8. If you close the trace and go to `Datasets` > `eval`, you should now see the dataset with the single trace and expectation in it.
 
     ![new-dataset](./images/new-dataset.png)
 
 Now, let's go into our Workbench and open `experiments/4-ready-to-scale-201/1-mlflow-eval.ipynb` to use our newly created eval dataset and run some evaluations!
 
-When you are done, come back here to check `Evaluation runs` on the OpenShift AI dashboard.
+When you are done, come back here to check `Evaluation runs` on the OpenShift AI dashboard (`Agent traces` > `summarization`).
 
 ![eval-runs.png](./images/eval-runs.png)
 
-And click the traces to get the detailed results of the evaluations:
+And click the traces, then `Assess`, to get the detailed results of the evaluations:
 
 ![eval-runs-2.png](./images/eval-runs-2.png)
 

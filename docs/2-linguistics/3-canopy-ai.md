@@ -34,11 +34,11 @@ In OpenShift, you have an experimentation environment which is called `<USER_NAM
 
     Password: `<PASSWORD>`
 
-    After logging in, you will see the Projects page:
+    After logging in, you will see the Projects page. If a welcome tour pops up, you can click `Skip tour`:
 
     ![openshift-console.png](./images/openshift-console.png)
 
-2. Expand `Helm` section from the left menu, click `Releases` and make sure you are on `<USER_NAME>-canopy` project. Then from the top right select `Create Helm Release`. 
+2. Expand `Ecosystem` from the left menu, click `Helm` and make sure you are on `<USER_NAME>-canopy` project (not `All Projects`). Then from the top right select `Create` > `Helm release`. 
 
     ![add-helm.png](./images/add-helm.png)
 
@@ -67,7 +67,7 @@ In OpenShift, you have an experimentation environment which is called `<USER_NAM
 
     ![canopy-ui-ocp.png](./images/canopy-ui-ocp.png)
 
-    _Note: The other pod represents your GenAI playground._
+    _Note: The other pods (`lsd-genai-playground` and `genai-pgvector`) belong to your Gen AI playground._
 
 ### 🧪 2. Try the Summarization UI
 

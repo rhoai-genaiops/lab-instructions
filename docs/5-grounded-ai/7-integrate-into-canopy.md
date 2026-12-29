@@ -14,7 +14,7 @@ The Canopy backend already has a RAG setup behind a feature flag, we just need t
     ```
     ![information-search-prompt-2.png](./images/information-search-prompt-2.png)
 
-    We will be using the latest prompt for test, so we are always up-to-date, and then we will have an alias (tag) for the prompts which are in prod. We call this alias prod. Go ahead and add that alias to your new prompt.
+    We will be using the latest prompt for test, so we are always up-to-date, and then we will have an alias (tag) for the prompts which are in prod. We call this alias prod. Don't add it just yet: setting `prod` triggers the prompt promotion pipeline from the previous module, and it can only promote `information-search` once that block exists in the prod config (we add it in the next steps).
 
 3. Then please go to your workbench and open both files `genaiops-gitops/canopy/test/backend/config.yaml` and `genaiops-gitops/canopy/prod/backend/config.yaml`
 
@@ -74,7 +74,9 @@ PROD(`genaiops-gitops/canopy/prod/backend/config.yaml`)
     git push
     ```
 
-6. Open the Canopy UI (https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN> if you have closed it since last time), select the *Information Search* feature in the left menu and ask something like `what is the total credits in Biotechnology program in Redwood Digital University?`
+6. Now go back to OpenShift AI Dashboard > Gen AI studio > Prompts > **`<USER_NAME>-toolings`** > `information-search` and add the `prod` alias to your prompt version. The prompt promotion pipeline kicks off and pins prod to this version, just like it did for `summarization` 🐈
+
+7. Open the Canopy UI (https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN> if you have closed it since last time), select the *Information Search* feature in the left menu and ask something like `what is the total credits in Biotechnology program in Redwood Digital University?`
 
 Replace "Biotechnology" in the prompt with the program syllabus you've uploaded to S4. For example, if you uploaded the "Computer Science" syllabus only, update the prompt to say "Computer Science" instead of "Biotechnology."
 

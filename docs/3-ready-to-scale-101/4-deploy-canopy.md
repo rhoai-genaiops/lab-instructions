@@ -10,7 +10,7 @@ Let's start with the prompts.
 
   ![prompt-toolings](./images/prompt-toolings.png)
 
-1. Click `Create prompt` and call it the same name we used before; `summarization`. And paste the System Prompt you want to take into test environment.
+1. Click `Or create a prompt manually` and call it the same name we used before; `summarization`. And paste the System Prompt you want to take into test environment.
 
   You can optionally add a nice commit message there too, and hit `Create`. 
 
