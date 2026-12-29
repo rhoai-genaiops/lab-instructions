@@ -1,4 +1,4 @@
-# Securing MCP Servers
+# 🤓 Extra Credit: Securing MCP Servers
 
 Your agent now has powerful tools - it can read calendars, schedule meetings, and access sensitive data. But wait... who's allowed to use these tools? Right now, **anyone** can access your MCP server!
 

@@ -1,4 +1,4 @@
-# 🧪 Extra Credit: Prompt Optimization
+# 🤓 Extra Credit: Prompt Optimization
 
 You've closed the observability loop — metrics, logs, traces, and user feedback all flowing into MLflow. Now let's put that data to work. Instead of manually tweaking your summarization prompt and hoping for the best, you'll use **automated prompt optimization** to systematically improve it based on real evaluation results.
 
