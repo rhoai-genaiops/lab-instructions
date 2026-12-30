@@ -22,9 +22,7 @@ Browse the programs in the "Academic Excellence" section, and download the sylla
 
 3. In the `Settings` panel on the right, go to the `RAG` tab, switch `RAG` on, click `Upload` and add the PDF you downloaded before from the RDU website.  
 
-    You will get a modal asking you what chunk length and overlap you want. We will come back to what these are later, but keep them in mind as they are very important settings.  
-
-    Keep the default chunk settings and press `Upload`.
+    You will get a modal asking you what chunk length and overlap you want. Keep the default chunk settings and press `Upload`.
 
     ![upload-doc](./images/upload-doc.png)
 

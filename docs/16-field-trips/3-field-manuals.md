@@ -29,7 +29,7 @@ Plus a reference shelf: the architecture, a **pod-by-pod trace of one request**,
 </p>
 
 <p class="warn">
-⚠️ Field Manuals are field notes from Red Hat's Customer Adoption & Innovation team, not official product documentation. Check the commands against the <a href="https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/">OpenShift AI documentation</a> for your version.
+⚠️ Field Manuals are field notes from Red Hat, not official product documentation.
 </p>
 
 ## 🔗 Links

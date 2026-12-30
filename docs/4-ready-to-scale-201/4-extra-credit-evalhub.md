@@ -2,21 +2,21 @@
 
 In this chapter you built an evaluation dataset for Canopy from real traces and let MLflow score new answers against it: an evaluation made for our own use case.
 
-OpenShift AI also comes with **EvalHub**, an evaluation service with its own place in the dashboard (**Develop & train → Evaluations**). You point it at a model endpoint, pick what to evaluate, and it runs the evaluation as a job in your project and keeps the results.
+There are also ready-made benchmark datasets out there that we can use to evaluate models, before creating our own dataset. For that, we can use **EvalHub**, an evaluation service. You point it at a model endpoint, pick what to evaluate, and it runs the evaluation.
 
-What makes it handy is how much comes ready to use. EvalHub brings well-known evaluation frameworks, each with a catalog of benchmarks and their datasets. Some example frameworks:
+EvalHub brings well-known evaluation frameworks in this space, each with a catalog of benchmarks and their datasets. Some example frameworks:
 
 - **LM Evaluation Harness**: knowledge and reasoning (science, math, logic...), instruction following, multilingual skills and many more
 - **RAGAS**: how well answers stay grounded in a given context
 - **Garak**: safety, vulnerability scanning and red teaming
 
-Benchmarks are also grouped into ready-made **collections** (knowledge and reasoning, safety and fairness, trustworthiness...) so you can run a whole set at once. And you're not limited to what ships with it: you can bring your own datasets and build your own collections.
+These can help you to evaluate how good a model is at reasoning, grounding the answers based on a given text, how safe, and such. And you're not limited to what ships with it: you can bring your own datasets and build your own collections.
 
-Standard benchmarks give everyone the same yardstick, which is great when you're **choosing** a model or **checking** one after a change or update. Is the quantized model you'll build in chapter 10 still as smart as the original? A benchmark tells you in minutes. (no spoiler🤫)
+Standard benchmarks give everyone the same yardstick, which is great when you're **choosing** a model or **checking** one after a change or an update. Is the quantized model you'll build in chapter 10 still as smart as the original? A benchmark tells you in minutes. (no spoiler🤫)
 
 ## 🧪 Try it: a quick science quiz for Llama 3.2
 
-Let's run a small benchmark against the model Canopy uses: 10 grade-school science questions from the Allen Institute for AI (Ai2) Reasoning Challenge (ARC).
+Let's run a small benchmark against the model Canopy uses by using EvalHub: 10 grade-school science questions from the Allen Institute for AI Reasoning Challenge (ARC in short).
 
 1. In the OpenShift AI dashboard, go to **Develop & train → Evaluations** and select your `<USER_NAME>-canopy` project.
 
@@ -51,7 +51,7 @@ Let's run a small benchmark against the model Canopy uses: 10 grade-school scien
     Two things are worth explaining here:
 
     - `num_examples` runs just 10 of the 2,376 questions: plenty to see how it works, and done in under a minute. A real benchmark run uses all of them.
-    - LM Evaluation Harness needs the model's tokenizer from Hugging Face. Meta's official Llama repositories are gated (you'd need an access token), so we point it at a public copy of the same Llama 3.2 tokenizer.
+    - LM Evaluation Harness needs the model's tokenizer from Hugging Face, so we point it at a public copy of Llama 3.2 tokenizer.
 
     Click **Start evaluation run**.
 
