@@ -36,6 +36,6 @@ Let's see this in action before diving into the code!
 
     (unfortunately the MCP server is only able to fetch data for the US cities 🙈)
 
-The core idea: the LLM decides *what* to do and *when* — but it's the backend that actually executes the tool call and hands the result back. The model itself never makes any external calls; it just knows how to ask.
+The core idea: the LLM decides *what* to do and *when*, but it's the backend that actually executes the tool call and hands the result back. The model itself never makes any external calls; it just knows how to ask.
 
 Now let's look at how this actually works under the hood — continue to **What are tools?**
