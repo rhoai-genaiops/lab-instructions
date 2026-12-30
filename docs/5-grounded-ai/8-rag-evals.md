@@ -86,11 +86,11 @@ tests:
   - inputs:
       prompt: "What technologies and platforms are used in the AI501 course infrastructure?"
     expectations:
-      expected_result: "The course uses AI/ML platforms like Llama Stack and Hugging Face; development tools including Python, PyTorch, LangChain, Docker, and Kubernetes; infrastructure with GPU clusters and vector databases like Pinecone and Weaviate; plus security and monitoring tools for guardrails and observability."
+      expected_result: "The course uses AI/ML platforms like Red Hat OpenShift AI and Hugging Face; development tools including Python, PyTorch, LangChain, Docker, and Kubernetes; infrastructure with GPU clusters and vector databases like Pinecone and Weaviate; plus security and monitoring tools for guardrails and observability."
   - inputs:
       prompt: "What are the four practical implementation tracks available in AI501?"
     expectations:
-      expected_result: "The four tracks are: Production AI Systems (Llama Stack, GitOps, CI/CD), Knowledge Grounding (RAG design, vector DBs, doc pipelines), AI Safety & Security (Guardrails, red-teaming, observability), and Advanced Applications (Agents/tool-calling, multi-modal, model optimization)."
+      expected_result: "The four tracks are: Production AI Systems (Red Hat OpenShift AI, GitOps, CI/CD), Knowledge Grounding (RAG design, vector DBs, doc pipelines), AI Safety & Security (Guardrails, red-teaming, observability), and Advanced Applications (Agents/tool-calling, multi-modal, model optimization)."
 ```
     
 
