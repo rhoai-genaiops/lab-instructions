@@ -16,7 +16,7 @@ At RDU, we're evolving Canopy from a smart chatbot into a true student assistant
 * Understand what tools are and how they extend LLM capabilities beyond text generation
 * Deploy and use MCP (Model Context Protocol) servers to provide scalable tool collections
 * Learn the ReAct (Reasoning and Acting) pattern for building autonomous agents
-* Build agents using LangGraph with Llama Stack integration
+* Build agents using LangGraph that discover their tools from MCP servers
 * Deploy agentic features through GitOps pipelines to test and production environments
 * Create intelligent assistants that combine RAG knowledge with tool-based actions
 
@@ -26,6 +26,6 @@ At RDU, we're evolving Canopy from a smart chatbot into a true student assistant
 * **MCP (Model Context Protocol) Servers**: Standardized servers that provide collections of tools for LLM consumption
 * **ReAct Framework**: Reasoning and Acting pattern that enables LLMs to think, act, and observe in iterative loops
 * **LangGraph**: Production-grade graph-based agent framework for building complex agentic workflows
-* **Llama Stack Agent APIs**: Integration layer for building and orchestrating AI agents
+* **LangChain MCP Adapters**: Turns the tools of any MCP server into LangGraph tools automatically
 * **Calendar MCP Server**: Example tool server providing scheduling and calendar management capabilities
 * **OpenShift & Helm Charts**: To deploy agent infrastructure and MCP servers in development and production environments

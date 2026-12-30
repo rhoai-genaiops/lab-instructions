@@ -1,4 +1,4 @@
-# Securing MCP Servers
+# 🤓 Extra Credit: Securing MCP Servers
 
 Your agent now has powerful tools - it can read calendars, schedule meetings, and access sensitive data. But wait... who's allowed to use these tools? Right now, **anyone** can access your MCP server!
 
@@ -34,7 +34,7 @@ The key insight: the MCP server never sees passwords. It only validates tokens i
 
 ## Try It Out
 
-Open the notebook `8-agents/5-mcp-servers-auth.ipynb` in your workbench to see OAuth in action.
+Open the notebook `8-agents/6-mcp-servers-auth.ipynb` in your workbench to see OAuth in action.
 
 ## Key Takeaways
 

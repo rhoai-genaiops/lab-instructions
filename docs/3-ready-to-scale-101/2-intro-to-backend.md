@@ -2,7 +2,7 @@
 
 We'll separate out the LLM business logic from the frontend into its own backend so that we can iterate on them independently.
 
-1. We'll deploy the backend to our development environment the same way we deployed the other components. Go back to OpenShift Console > `Helm` > `Releases` in `<USER_NAME>-canopy` project.
+1. We'll deploy the backend to our development environment the same way we deployed the other components. Go back to OpenShift Console > `Ecosystem` > `Helm` in `<USER_NAME>-canopy` project and select `Create` > `Helm release`.
    
    ![canopy-be-helm-releases.png](./images/canopy-be-helm-releases.png)
 
@@ -22,7 +22,7 @@ We'll separate out the LLM business logic from the frontend into its own backend
     summarization:
       enabled: true
       model: llama32
-      endpoint: 'http://llama-32-predictor.ai501.svc.cluster.local:8080/v1'
+      endpoint: 'https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1'
       mlflow_prompt_version: latest
       mlflow_prompt: summarization # 👈 your prompt registry entry 
     ```
@@ -52,7 +52,7 @@ We'll separate out the LLM business logic from the frontend into its own backend
 
 3. Then, go a little bit down, expand the `image` value and update the tag to point to a newer version:
    
-   - tag: **0.12** (replace `simple-0.5` with `0.12`.)
+   - tag: **0.13** (replace `simple-0.5` with `0.13`.)
   
   ..and now hit `Upgrade`!
 

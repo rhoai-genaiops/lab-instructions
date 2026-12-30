@@ -1,135 +1,106 @@
 # 🚀 Deploy to Canopy
 
-Time to deploy and use this new model in Canopy!  
-First we need to deploy it, we will deploy it here to our experimentation namespace and then pull it in through MaaS and Llamastack.  
-For a more rigerous process you 
+Time to put this new model to work in Canopy!
 
-## Deploy from Model Registry
+You did the experimenting in your canopy notebooks, and the model is saved in your Model Registry. For the higher environments, we won't click it into a namespace by hand: you'll publish it **through Models-as-a-Service** with GitOps, exactly like the platform team did with the Llama models in the previous chapter. Then Canopy's test environment calls it with the key it already has. 🎟️
 
-In the previous notebook you just pushed your model to the Model Registry, let's go and take a look at how it looks like!
+## 📚 Your model in the Model Registry
 
-1. Go to OpenShift AI Dashboard -> AI hub -> Models -> Registry
+In the previous notebook you pushed your model to the Model Registry, let's go and take a look at how it looks like!
+
+1. Go to OpenShift AI Dashboard -> **AI hub** -> **Models** -> **Registry** tab. Your `<USER_NAME>-registry` is already selected.
 
   ![model-registry](images/model-registry.png)
 
-2. In here you can see the model you just created a modelcar🚗 for your newly fine tuned model!
+2. In here you can see the model you just created a modelcar🚗 for: your newly fine tuned model!
 
-  Go to the `Latest version` (0.0.1) and then copy the `Model location URI`, we will need it when deploying.  
-  
-  You can also see any metadata or details about the model in here 🤩
+  Click the latest version (`0.0.1`) and have a look at the **Model location** URI on the **Details** tab: `oci://image-registry.openshift-image-registry.svc:5000/<USER_NAME>-canopy/socratic-model:0.0.1`. That's where the model lives, as a container image in the cluster's own registry. You can also see the metadata and details you attached to the model 🤩
 
   ![uri-copy](images/uri-copy.png)
 
-3. Now just click `Deploy` in the top right corner and choose `<USER_NAME>-canopy` as the project and press Deploy.
-![choose-deploy-project.png](images/choose-deploy-project.png)
+## 🔧 Publish it as a service
 
-4. In the Model details page, select these options:
-- Model location: **URI**
-- URI: **oci://default-route-openshift-image-registry.<CLUSTER_DOMAIN>/<USER_NAME>-canopy/socratic-model:0.0.1**
-- Create a connection to this location: **Unchecked**
-- Model type: **Generative AI model (Example, LLM)**
+> 🔧 **Persona Focus: The AI Engineer**
 
-    Then press Next
-    ![model-details.png](images/model-details.png)
+To publish a model through MaaS you need three things, the same three you saw in chapter 11: the model served behind the MaaS gateway (an `LLMInferenceService`), a `MaaSModelRef` that registers it, and a `MaaSAuthPolicy` that says who may call it. Our `maas-model` Helm chart bundles them, with vLLM on CPU (the same arguments idea as TinyLlama in chapter 9). Your model is small enough to run without a GPU.
 
-5. In the Model deployment page, select these options:
+We'll publish it from your **toolings** namespace: the model is a shared service now, not part of one environment, and with MaaS nobody needs to know where it runs anyway.
 
-- Name: **socratic-model**
+1. In your workbench, create a folder for it:
 
-- Click on `Customize resource request and limits` and set `Memory requests` and `Memory limits` both to **8 GiB**
+    ```bash
+    mkdir -p /opt/app-root/src/genaiops-gitops/toolings/socratic-model
+    touch /opt/app-root/src/genaiops-gitops/toolings/socratic-model/config.yaml
+    ```
 
-- Serving runtime: `CUSTOM - vLLM Serving Runtime for CPU`  
+2. Add this to `toolings/socratic-model/config.yaml`:
 
-Leave the rest as is and press Next.
+    ```yaml
+    chart_path: charts/maas-model
+    USER_NAME: <USER_NAME>
+    ```
 
-  ![model-deployment.png](images/model-deployment.png)
+    The chart's defaults point at the modelcar you just pushed (`socratic-model`, version `0.0.1`) and give the pod 2-4 CPUs and 6-8 GiB of memory. Have a look at the [chart's values](https://github.com/rhoai-genaiops/genaiops-helmcharts/tree/main/charts/maas-model) if you're curious.
 
-6. In the `Advanced settings` page, let's add one custom parameter. 
+3. Push it:
 
-  ```
-    --served-model-name=socratic-model
-  ```
+    ```bash
+    cd /opt/app-root/src/genaiops-gitops
+    git pull
+    git add .
+    git commit -m "🧑‍🏫 Publish the Socratic tutor through MaaS"
+    git push
+    ```
 
-  ![custom-args.png](./images/custom-args.png)
+4. In [Argo CD](https://argocd-server-<USER_NAME>-toolings.<CLUSTER_DOMAIN>), a new `socratic-model` application appears. Loading the model on CPU takes a few minutes. Then check it:
 
-  Then press `Next`, and then press `Deploy model` in the Review page after making sure all the details look correct.
+    ```bash
+    oc get llminferenceservice,maasmodelref -n <USER_NAME>-toolings
+    ```
 
-  ![advanced-and-review.png](images/advanced-and-review.png)
+    The model should be `READY` and the `MaaSModelRef` will show `Pending`. Sounds familiar? Nobody has a subscription to it yet. 😉
 
-7. Wait for the model to be deployed.  
+## 👩‍💼 Give it a budget
 
-  If it doesn't update automatically, try refreshing the page.
-  
-  ![deployment.png](images/deployment.png)
+> 👩‍💼 **Persona Focus: The Service Admin**
 
-## Add the model to MaaS
+Canopy's test environment uses its own subscription, `<USER_NAME>-canopy-test`. Add your model to it.
 
-Now that we have a new model deployed, let's add it to our MaaS so anyone who needs it can use it 🚀
+1. Open `genaiops-gitops/toolings/maas-subscription-test/config.yaml` and add the `socratic-model` to the list of models. Keep the two Llama models: the list replaces the chart's defaults as a whole.
 
-1. Go to your MaaS dashboard (https://litemaas-<USER_NAME>-maas.<CLUSTER_DOMAIN> if you closed it) and add a new model.
+    ```yaml
+    models:
+      - name: llama32
+        namespace: ai501
+        tokensPerMinute: 200000
+      - name: llama32-fp8
+        namespace: ai501
+        tokensPerMinute: 200000
+      - name: socratic-model                  # 👈 add this ❗️❗️❗️
+        namespace: <USER_NAME>-toolings       # 👈 add this ❗️❗️❗️
+        tokensPerMinute: 50000                # 👈 add this ❗️❗️❗️
+    ```
 
-  ![create-model.png](images/create-model.png)
+2. Push it:
 
-2. Enter these details:
-- **Model name:** socratic-model
-- **Description:** A fine-tuned Qwen2-0.5B-Instruct model to act as a socratic tutor
-- **API Base URL:** http://socratic-model-predictor.<USER_NAME>-canopy.svc.cluster.local:8080/v1
-- **Backend Model Name:** socratic-model
-- **API Key:** fakekey
-![maas-model](images/maas-model.png)
+    ```bash
+    cd /opt/app-root/src/genaiops-gitops
+    git add . && git commit -m "🎟️ Socratic tutor in the test subscription" && git push
+    ```
 
-3. Go to `Models`, click on your new `socratic-model` and click Subscribe
-![subscribe](images/subscribe.png)
+3. Once Argo CD has synced, the `MaaSModelRef` turns `Ready`, and your model shows up with the others:
 
-4. Go to `API Keys`, click `Create API Key`, call it `socratic-model`, choose your `socratic-model`, and press Create API Key
-![create-key](images/create-key.png)
+    ```bash
+    curl -s https://maas.<CLUSTER_DOMAIN>/v1/models -H "Authorization: Bearer $(oc whoami -t)" | python3 -m json.tool | grep '"id"'
+    ```
 
-5. Make sure to copy the API key, we will use it in the next section 🤭
+    ```
+    "id": "publishers/ai501/models/llama32",
+    "id": "publishers/ai501/models/llama32-fp8",
+    "id": "publishers/<USER_NAME>-toolings/models/socratic-model",
+    ```
 
-## Add the new model to Llama Stack
-
-Now that we have the new model in MaaS, let's add it to our test Llama Stack so we can test it in Canopy! 🙌
-
-1. Go into your workbench and open `genaiops/test/ogx/config.yaml`
-
-2. Add a new model in the yaml to reflect the socratic-model:
-
-```yaml
-  ---
-  chart_path: charts/llama-stack-operator-instance
-  models:
-    - name: "llama32"
-      url: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
-    - name: "llama32-fp8"   
-      url: "http://llama-32-fp8-predictor.ai501.svc.cluster.local:8080/v1" 
-    - name: "Llama-3.2-3B-Instruct-FP8"    
-      url: "https://litemaas-litellm-<USER_NAME>-maas.<CLUSTER_DOMAIN>/v1"
-    - name: "socratic-model"    # 👈 Add this ❗︎❗︎
-      url: "https://litemaas-litellm-<USER_NAME>-maas.<CLUSTER_DOMAIN>/v1"   # 👈 Add this ❗︎❗︎
-      token: "<YOUR-COPIED-API-KEY>"    # 👈 Add this ❗︎❗︎
-  rag:                  
-    enabled: true
-  mcp:                
-    enabled: true 
-  sealed_secrets: 
-    enabled: true   
-    secretName: llama-fp8-maas-token 
-```
-
-  (Yes I know we are pushing a key to git, which is not secure... Feel free to go through seeled secret with this one as well, but in favor of time we'll take the easy path for this once 🙈)
-
-  3. Commit this to git:
-```bash
-cd /opt/app-root/src/genaiops-gitops
-git pull
-git add .
-git commit -m "💭 Add Socratic Model from MaaS 💭"
-git push
-```
-
-And now we have the new model in Llama Stack ready to use!  
-
-Just make sure that LlamaStack starts properly after this (check Topology view in the `<USER_NAME>-test` namespace and verify 🔵 circle for Llama Stack for), and we are ready to add the new model into a new Canopy feature 😁
+    The Canopy test key you created in chapter 11 belongs to this subscription, so Canopy can call the new model right away: no new key needed.
 
 ## Socratic Canopy
 
@@ -137,59 +108,27 @@ Just make sure that LlamaStack starts properly after this (check Topology view i
 
 Let's get this Socratic tutor fully set up in Canopy!
 
-1. Firstly, let's create the system prompt for our Socratic Tutor. Go to OpenShift AI Dashboard > Gen AI Studio > Prompts under **`<USER_NAME>-toolings`** project.
+1. Firstly, let's create the system prompt for our Socratic Tutor. Go to OpenShift AI Dashboard > **Gen AI studio** > **Prompts** and select the **`<USER_NAME>-toolings`** project.
 
-2. Create a new prompt called `socratic-tutor` and use below prompt:
+2. Click **Create prompt**, name it `socratic-tutor`, keep the **Text** prompt type and use below prompt, then click **Create**:
 
     ```bash
     You are a Socratic tutor. Your role is to guide students to discover answers themselves through thoughtful questions rather than providing direct answers. Ask clarifying questions, prompt critical thinking, and help students explore different angles of their question.
     ```
   ![socratic-tutor-prompt.png](./images/socratic-tutor-prompt.png)
 
-3. Then go to `genaiops-gitops/canopy/test/backend/config.yaml` and add the new feature flag:
+3. Then go to `genaiops-gitops/canopy/test/backend/config.yaml` and add the new feature flag at the end. Keep the rest of the file as it is: the `modelApiKey` from chapter 11 already gives the backend Canopy's test key.
 
-```yaml
-  repo_url: https://gitea-gitea.<CLUSTER_DOMAIN>/<USER_NAME>/backend
-  chart_path: chart
-  summarization:
-    enabled: true
-    model: vllm-Llama-3.2-3B-Instruct-FP8/Llama-3.2-3B-Instruct-FP8
-    endpoint: "http://llama-stack-service:8321/v1"
-    mlflow_prompt: summarization
-    mlflow_prompt_version: latest
-  information-search:
-    enabled: true
-    endpoint: "http://llama-stack-service:8321/v1"
-    model: vllm-Llama-3.2-3B-Instruct-FP8/Llama-3.2-3B-Instruct-FP8
-    vector_db_id: genaiops_2026_09_30_10_24
-    mlflow_prompt: information-search
-    mlflow_prompt_version: latest
-  feedback:
-    enabled: false
-  ab_testing:
-    enabled: false
-  shields: 
-    enabled: true
-    endpoint: http://canopy-guardrails/v1
-    model: llama32
-    config: canopy-guardrails
-  student-assistant: 
-    enabled: true
-    model: vllm-Llama-3.2-3B-Instruct-FP8/Llama-3.2-3B-Instruct-FP8 
-    temperature: 0.1
-    vector_db_id: latest
-    mcp_calendar_url: "http://canopy-mcp-calendar-mcp-server:8080/sse"
-    mlflow_prompt: student-assistant
-    mlflow_prompt_version: latest     
-  socratic-tutor:    # 👈 Add this ❗︎❗︎
-    enabled: true    # 👈 Add this ❗︎❗︎
-    model: vllm-socratic-model/socratic-model    # 👈 Add this ❗︎❗︎
-    endpoint: "http://llama-stack-service:8321/v1"   # 👈 Add this ❗︎❗︎
-    mlflow_prompt: socratic-tutor   # 👈 Add this ❗︎❗︎
-    mlflow_prompt_version: latest   # 👈 Add this ❗︎❗︎
-    temperature: 0.9    # 👈 Add this ❗︎❗︎
-    max_tokens: 1500    # 👈 Add this ❗︎❗︎
-```
+    ```yaml
+    socratic-tutor:    # 👈 Add this ❗︎❗︎
+      enabled: true    # 👈 Add this ❗︎❗︎
+      endpoint: "https://maas.<CLUSTER_DOMAIN>/v1"   # 👈 Add this ❗︎❗︎
+      model: publishers/<USER_NAME>-toolings/models/socratic-model   # 👈 Add this ❗︎❗︎
+      mlflow_prompt: socratic-tutor   # 👈 Add this ❗︎❗︎
+      mlflow_prompt_version: latest   # 👈 Add this ❗︎❗︎
+      temperature: 0.9    # 👈 Add this ❗︎❗︎
+      max_tokens: 1500    # 👈 Add this ❗︎❗︎
+    ```
 
 4. Commit to git:
 
@@ -201,7 +140,7 @@ Let's get this Socratic tutor fully set up in Canopy!
   git push
   ```
 
-5. Open up Canopy, select Socratic Tutor in the left menu and try asking some questions, for example `What is 1+1?`.  
+5. Open up [Canopy in test](https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN>), select Socratic Tutor in the left menu and try asking some questions, for example `What is 12 times 7?`.  
 
 _(Note that the tutor might be a bit slow, this is because it's running on CPU 🙈)_
 
@@ -209,7 +148,7 @@ _(Note that the tutor might be a bit slow, this is because it's running on CPU �
 
 Congratulations! 🎉  
 
-You have now gone through the full flow of tuning and onboarding a model, not a small feat. 
+You have now gone through the full flow of tuning a model and offering it as a service, not a small feat: published by you as the AI Engineer, governed by you as the Service Admin, and consumed by Canopy through the same MaaS gateway as the shared models. 
 
 Next step is to automate all of this so that your model gets updated with the click of a button (or merge of a PR).  
 That would be something we call a Continous Training (CT) pipeline and is covered extensively in [**AI500 MLOps Enablement with Red Hat AI Enterprise**](https://www.redhat.com/en/services/training/ai500-mlops-practices-with-red-hat-openshift-ai) if you are interested.

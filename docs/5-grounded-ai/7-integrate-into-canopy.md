@@ -14,11 +14,13 @@ The Canopy backend already has a RAG setup behind a feature flag, we just need t
     ```
     ![information-search-prompt-2.png](./images/information-search-prompt-2.png)
 
-    We will be using the latest prompt for test, so we are always up-to-date, and then we will have an alias (tag) for the prompts which are in prod. We call this alias prod. Go ahead and add that alias to your new prompt.
+    We will be using the latest prompt for test, so we are always up-to-date, and then we will have an alias (tag) for the prompts which are in prod. We call this alias prod. Don't add it just yet: setting `prod` triggers the prompt promotion pipeline from the previous module, and it can only promote `information-search` once that block exists in the prod config (we add it in the next steps).
 
 3. Then please go to your workbench and open both files `genaiops-gitops/canopy/test/backend/config.yaml` and `genaiops-gitops/canopy/prod/backend/config.yaml`
 
 4. Edit the file to contain the `information-search` feature flag. Feel free to change the prompt, this is a system prompt just like before.
+
+    The backend embeds each question with the shared embedding model and searches the Milvus database of its own environment (`milvus_uri`). Test follows the `latest` alias, so it always sees the newest documents. Prod is pinned to a specific collection — new documents only reach prod after they pass the evals 🛡️
 
 TEST(`genaiops-gitops/canopy/test/backend/config.yaml`)
 
@@ -28,13 +30,14 @@ TEST(`genaiops-gitops/canopy/test/backend/config.yaml`)
     summarization:
       enabled: true
       model: llama32
-      endpoint: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+      endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
       mlflow_prompt: summarization
       mlflow_prompt_version: latest
     information-search:          # 👈 add this block 📚❗︎❗︎❗︎❗︎❗︎
       enabled: true
-      endpoint: "http://llama-stack-service:8321/v1"
-      model: vllm-llama32/llama32
+      endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
+      model: llama32
+      milvus_uri: "http://milvus-test:19530"
       vector_db_id: latest
       mlflow_prompt: information-search
       mlflow_prompt_version: latest
@@ -48,14 +51,15 @@ PROD(`genaiops-gitops/canopy/prod/backend/config.yaml`)
     summarization:
       enabled: true
       model: llama32
-      endpoint: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+      endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
       mlflow_prompt: summarization
       mlflow_prompt_version: prod
     information-search:          # 👈 add this block 📚❗︎❗︎❗︎❗︎❗︎
       enabled: true
-      endpoint: "http://llama-stack-service:8321/v1"
-      model: vllm-llama32/llama32
-      vector_db_id: latest
+      endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
+      model: llama32
+      milvus_uri: "http://milvus-prod:19530"
+      vector_db_id: docling_vector_db_genaiops
       mlflow_prompt: information-search
       mlflow_prompt_version: prod
     
@@ -70,9 +74,11 @@ PROD(`genaiops-gitops/canopy/prod/backend/config.yaml`)
     git push
     ```
 
-6. Open the Canopy UI (https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN> if you have closed it since last time), select the *Information Search* feature in the left menu and ask something like `what is the total credits in Biotechnology program in Redwood Digital University?`
+6. Now go back to OpenShift AI Dashboard > Gen AI studio > Prompts > **`<USER_NAME>-toolings`** > `information-search` and add the `prod` alias to your prompt version. The prompt promotion pipeline kicks off and pins prod to this version, just like it did for `summarization` 🐈
 
-Replace "Biotechnology" in the prompt with the program syllabus you've uploaded to Minio. For example, if you uploaded the "Computer Science" syllabus only, update the prompt to say "Computer Science" instead of "Biotechnology."
+7. Open the Canopy UI (https://canopy-ui-<USER_NAME>-test.<CLUSTER_DOMAIN> if you have closed it since last time), select the *Information Search* feature in the left menu and ask something like `what is the total credits in Biotechnology program in Redwood Digital University?`
+
+Replace "Biotechnology" in the prompt with the program syllabus you've uploaded to S4. For example, if you uploaded the "Computer Science" syllabus only, update the prompt to say "Computer Science" instead of "Biotechnology."
 
   ![ask-canopy.png](images/ask-canopy.png)
 

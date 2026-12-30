@@ -46,7 +46,7 @@ In order to interact with OpenShift via the command line you will need to log in
       * Repository URL: `https://rhoai-genaiops.github.io/genaiops-helmcharts/`
       * Select `Helm` from the right GIT/HELM drop down menu
       * Chart: `token-visualizer`
-      * Version: `1.0.2`
+      * Version: `1.0.4`
    * On the "DESTINATION" box
       * Cluster URL: `https://kubernetes.default.svc`
       * Namespace: `<USER_NAME>-toolings`
@@ -98,15 +98,15 @@ In order to interact with OpenShift via the command line you will need to log in
 
 Gitea is a lightweight, self-hosted Git server that allows teams to manage repositories, track issues, and collaborate on code efficiently. It is open-source, easy to deploy, and supports various version control operations. Gitea serves as our central repository in this workshop where your `genaiops-gitops` configurations will reside for seamless integration with Argo CD.
 
-1. Log into Gitea with your credentials. Gitea URL:
+1. Log into Gitea with your credentials. Gitea URL with the same credentials:
 
     ```bash
     https://gitea-gitea.<CLUSTER_DOMAIN>
     ```
 
-    username: <USER_NAME>
+    username: `<USER_NAME>`
 
-    password: <PASSWORD>
+    password: `<PASSWORD>`
     
     You will see a `genaiops-gitops` repository already created for you. It is the git repository that we are going to use for **GIT**Ops purposes. It will serve as a mono-repo holding both our tooling configuration and the application deployment definitions. In the real world, you may want to separate these into different repos! Anyways, let's get started!
 
@@ -140,7 +140,7 @@ Gitea is a lightweight, self-hosted Git server that allows teams to manage repos
     git push
     ```
 
-5. This `appset-toolings.yaml` file refers to the `toolings` folder which contains all the definitions needed for tools to support automation, observability, security and more. For now, we’ll start small with only two applications. Within the `toolings` folder, you'll find two subfolders: one named `bootstrap`, which handles bootstrapping the cluster with necessary namespaces and permissions (`test` and `prod` to start), and another named `minio`, which defines our storage environment. This setup means that we’re storing both the storage and environment definitions in Git. As we’ve discussed, this is GitOps, so our desired state must be stored in ✨Git✨. 
+5. This `appset-toolings.yaml` file refers to the `toolings` folder which contains all the definitions needed for tools to support automation, observability, security and more. For now, we’ll start small with only two applications. Within the `toolings` folder, you'll find two subfolders: one named `bootstrap`, which handles bootstrapping the cluster with necessary namespaces and permissions (`test` and `prod` to start), and another named `s4`, which defines our storage environment (S4, a lightweight S3-compatible storage with a web UI). This setup means that we’re storing both the storage and environment definitions in Git. As we’ve discussed, this is GitOps, so our desired state must be stored in ✨Git✨. 
 
   All we need to do is create the ApplicationSet object, and then Argo CD will take care of the rest.
 

@@ -10,23 +10,23 @@ Kubeflow pipelines are handy for data science/AI engineering tasks as it is Pyth
 
 ### Set up the environment for Kubeflow Pipelines
 
-As always we'll start in the experimentation environment and develop this automation there. But before we can use Kubeflow Pipelines, we need to install a Data Science Pipeline Server and MinIO as lightweight storage option to store pipeline artifacts in our Canopy environment. Yet again, we will use Helm charts for them.
+As always we'll start in the experimentation environment and develop this automation there. But before we can use Kubeflow Pipelines, we need to install a Data Science Pipeline Server and S4 as lightweight storage option to store pipeline artifacts in our Canopy environment. Yet again, we will use Helm charts for them.
 
 1. Select the project `<USER_NAME>-canopy`.
 
-2. Go to the OpenShift Console > `Helm` > `Releases` > `Create Helm Release`.
+2. Go to the OpenShift Console > `Ecosystem` > `Helm`, make sure you are on the `<USER_NAME>-canopy` project and select `Create` > `Helm release`.
 
     ![dspa-helm-1.png](./images/dspa-helm-1.png)
 
-3. Select `GenAIOps Helm Charts` from the repository lists and select `Minio`. 
+3. Tick `GenAIOps Helm Charts` under `Chart Repositories` and select `S4`. Typing `S4` in the filter box helps you find it quickly.
 
-    ![minio-helm.png](./images/minio-helm.png)
+    ![s4-helm.png](./images/s4-helm.png)
 
 4. After you click `Create`, keep the values the same and click `Create` again.
 
-    ![minio-helm-2.png](./images/minio-helm-2.png)
+    ![s4-helm-2.png](./images/s4-helm-2.png)
 
-5. Now do the same for the helmchart `Dspa`
+5. Now do the same for the Helm chart `Dspa`
 
     ![dspa-helm-2.png](./images/dspa-helm-2.png)
 
@@ -35,7 +35,7 @@ As always we'll start in the experimentation environment and develop this automa
     ![dspa-helm-3.png](./images/dspa-helm-3.png)
 
 7. Everything is blue, you are good to continue!
-    ![dspa-minio.png](./images/dspa-minio.png)
+    ![dspa-s4.png](./images/dspa-s4.png)
 
     > Note: Please restart the workbench by stopping and starting it, closing the browser tab and reopening it is not enough. This is needed because after the DataSciencePipelineApplication (```dspa```) is created, it injects some variables inside of the Workbench configuration that do not get picked up during runtime, so a complete restart is needed.
 
@@ -107,7 +107,7 @@ The evaluation pipeline is inside of a repository called `evals`, where both the
 
     ![running-kfp-pipeline](images/running-kfp-pipeline.png)
 
-6.  After it has finished running, you can see the results in Experiments (MLFlow) in the workspace `<USER_NAME>-canopy`, experiment `summarization` and under `Evaluation runs` in the left menu.
+6.  After it has finished running, you can see the results in OpenShift AI > `Observe & monitor` > `Agent traces`, in the `<USER_NAME>-canopy` project, experiment `summarization`, under `Evaluation runs` in the left menu.
 
 ![summary_eval](./images/summary_eval.png)
 

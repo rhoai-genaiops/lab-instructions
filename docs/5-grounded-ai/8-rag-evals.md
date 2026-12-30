@@ -105,16 +105,16 @@ tests:
     git push
     ```
 
-6. Remeber, our eval pipeline should trigger off of this git push! 🥳 Just like in the `Ready to Scale 201` section, you can go to OpenShift Pipelines to see how it's progressing.
+6. Remeber, our eval pipeline should trigger off of this git push! 🥳 Just like in the `Ready to Scale 201` section, you can go to OpenShift Console > `Pipelines` > `Pipelines` > `canopy-evals-pipeline` > `PipelineRuns` in your `<USER_NAME>-toolings` project to see how it's progressing.
 
   ![rag-eval-pipeline-run.png](./images/rag-eval-pipeline-run.png)
 
-7. While the pipeline is running, feel free to explore the traces from your RAG system by going `Develop & train` > `Experiments (MLflow)` > under **<USER_NAME>-test** project, check `information-search`'s Traces and see the document content being added to your prompt.
+7. While the pipeline is running, feel free to explore the traces from your RAG system by going to `Observe & monitor` > `Agent traces` > under **<USER_NAME>-test** project, open `information-search` > `Traces`. Click one of them and select the `Completions` span to see the document content being added to your prompt.
 
   ![information-search-traces.png](./images/information-search-traces.png)
   ![information-search-traces-2.png](./images/information-search-traces-2.png)
 
-8. And after the pipeline is done, you can again see the evaluation results under `Experiments (MLflow)` > under **<USER_NAME>-toolings** project.
+8. And after the pipeline is done, you can again see the evaluation results under `Observe & monitor` > `Agent traces` > **<USER_NAME>-toolings** project > `information-search` > `Evaluation runs`.
 
   ![rag-mlflow-eval.png](./images/rag-mlflow-eval.png)
 

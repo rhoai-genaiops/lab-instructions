@@ -1,4 +1,4 @@
-# 🧪 Extra Credit: Prompt Optimization
+# 🤓 Extra Credit: Prompt Optimization
 
 You've closed the observability loop — metrics, logs, traces, and user feedback all flowing into MLflow. Now let's put that data to work. Instead of manually tweaking your summarization prompt and hoping for the best, you'll use **automated prompt optimization** to systematically improve it based on real evaluation results.
 
@@ -44,7 +44,7 @@ The notebook walks through five steps:
 | 4. Baseline Evaluation | Score the current prompt against the combined dataset to establish a before score |
 | 5. Optimize | GEPA rewrites the prompt to fix the failing cases and registers it as a new version |
 
-Now go through the notebook and come back here to 
+Now go through the notebook and come back here to see what you got.
 
 ## What You Got
 
@@ -61,22 +61,22 @@ The loop that started with a user clicking 👎 ends with a measurably better AI
 
 Since we create a new test prompt, we will also start a new eval pipeline (automation magic ✨).  
 You can go to OpenShift Pipelines, OpenShift AI Pipeline Runs, and MLflow in **<USER_NAME>-toolings** namespace just like before to keep track of this evaluation run.  
-After it finishes, you can also compare the baseline evaluation run we did in the notebook against the one that ran with the pipeline. Or against a previous pipeline run (it's the eval runs called `summary_tests_...`):  
+After it finishes, you can also compare the baseline evaluation run we did in the notebook (`summary_tests_baseline`) against the one that ran with the pipeline, or against a previous pipeline run (the eval runs called `summary_tests_...`). Go to `Observe & monitor` > `Agent traces` > **<USER_NAME>-toolings** > summarization > `Evaluation runs`, tick the two runs and click `Actions` > `Compare`:  
 
 ![compare-eval-runs.png](./images/compare-eval-runs.png)
 
 If you are interested in the GEPA run, you can also get plenty more details from MLflow.  
 Simply:
 
-1. Go to to OpenShift AI -> Experiments (MLflow) -> select **<USER_NAME>-toolings** Project -> Summarization and click on the `Model Training` tab at the top
+1. Go to OpenShift AI → `Develop & train` → `Experiments`, select the **<USER_NAME>-toolings** project, click `summarization` and make sure the `Model training` tab at the top is selected
 
     ![model-training-tab.png](./images/model-training-tab.png)
 
-2. Select the latest Run with the tag `Training` (this is the GEPA run).
+2. Select the latest run with the tag `Training` (this is the GEPA run).
 
     ![training-run.png](./images/training-run.png)
 
-3. Explore the run, `Model metrics` gives some nice visualizations.
+3. Explore the run, the `Model metrics` tab gives some nice visualizations.
 
     ![model-metrics.png](./images/model-metrics.png)
 

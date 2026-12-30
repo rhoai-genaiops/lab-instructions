@@ -16,11 +16,11 @@ We are specifically looking to automate the top part, how new documents go into 
 
 ## Prepare the Storage Environment
 
-1. We are going to use the existing MinIO as our document storage, but we need one extra bucket for the documents. Let's update `genaiops-gitops/toolings/minio/config.yaml` as below:
+1. We are going to use the existing S4 as our document storage, but we need one extra bucket for the documents. Let's update `genaiops-gitops/toolings/s4/config.yaml` as below:
 
    ```yaml
    ---
-   chart_path: charts/minio
+   chart_path: charts/s4
    buckets:
      - name: pipeline
      - name: test-results
@@ -37,15 +37,21 @@ We are specifically looking to automate the top part, how new documents go into 
    git push
    ```
 
-3. We are going to ingest RDU's syllabus for different programs! Head to the RDU's website if you'd like to download a different syllabus or feel free to hold on to the one you had. We are going to upload it to `documents` bucket in MinIO.
+3. We are going to ingest RDU's syllabus for different programs! Head to the RDU's website if you'd like to download a different syllabus or feel free to hold on to the one you had. We are going to upload it to `documents` bucket in S4.
 
    [🌲 Redwood Digital University website](https://rdu-website-ai501.<CLUSTER_DOMAIN>)
 
-4. Go to your [MinIO instance](https://minio-ui-<USER_NAME>-toolings.<CLUSTER_DOMAIN>) and login with your credentials.
+4. Go to your [S4 instance](https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>) and log in with your usual `<USER_NAME>` and `<PASSWORD>`. If you see a disclaimer, click `Accept`.
 
-5. Under `Object Browser`, go to `documents` bucket and drop the PDF you downloaded. 
+   ![s4-login](./images/s4-login.png)
 
-   ![minio-upload-pdf.gif](./images/minio-upload-pdf.gif)
+5. Under `Storage Browser`, select the `documents` bucket from `Storage Location`, click `Upload Single File`, pick the PDF you downloaded and press `Upload`. 
+
+   ![s4-upload-pdf.gif](./images/s4-upload-pdf.gif)
+
+   Your PDF should now be listed in the `documents` bucket:
+
+   ![s4-documents](./images/s4-documents.png)
 
    ![trash-gif](https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExaG5ia3k0bWdiNWNiMDB4cWhid20yYWc2endsdm12aHZ2aHJmdnQwZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ytSUKYKGw054uqCHpP/giphy.gif)
 
@@ -65,29 +71,26 @@ Time to run yet another pipeline!
    This is your document processing pipeline. It will:
    - Connects to Docling
    - Process the documents
-   - Connect to your vector database
-   - Add the processed documents to the database
+   - Split them into chunks and embed them with the shared embedding model
+   - Add the chunks to your test and prod vector databases
 
    Much of this processed is based on these settings/arguments you can find close to the bottom of the pipeline code, review them quick to see that we are doing the same thing as before, now just automated:
 
     <div class="highlight" style="background: #f7f7f7; overflow-x: auto; padding: 8px;">
     <pre><code class="language-python"> 
    arguments = {
-        "minio_secret_name": "documents", 
-        "minio_bucket_name": "documents",  
-        "embedding_model": "sentence-transformers/nomic-ai/nomic-embed-text-v1.5",
-        "embedding_dimension": 768,
+        "s3_secret_name": "documents", 
+        "s3_bucket_name": "documents",  
+        "embedding_model": "all-minilm-l6-v2",
+        "embedding_dimension": 384,
+        "embedding_endpoint": "https://all-minilm-l6-v2-kserve-workload-svc.ai501.svc.cluster.local:8000/v1",
         "chunk_size_tokens": 512,
-        "vector_provider": "milvus",
-        "docling_service": "http://docling-v0-7-0-predictor.ai501.svc.cluster.local:5001",
+        "docling_service": "http://docling.ai501.svc.cluster.local:5001",
         "processing_timeout": 180,
-        "llama_stack_url": "http://llama-stack-service:8321",            # We will update these values later
-        "prod_llama_stack_url": "http://llama-stack-service-prod:8321",  # We will update these values later
-        "model_id": "llama32",
-        "temperature": 0.0,
-        "max_tokens": 4096,
-        "vector_db_id": "docling_vector_db_genaiops",  
-        "test_vector_db_alias": "latest" 
+        "milvus_uri": "http://milvus-test:19530",       # We will update these values later
+        "prod_milvus_uri": "http://milvus-prod:19530",  # We will update these values later
+        "vector_db_id": "docling_vector_db_genaiops",  # Milvus collection used by Canopy backend
+        "test_vector_db_alias": "latest"  # Alias for the test collection
     }
    </code></pre>
    </div>
@@ -101,28 +104,34 @@ Time to run yet another pipeline!
    It should generate a file called `document-intelligence-rag.yaml` under `backend/rag-pipeline` folder. Download it to your local machine.
    
 
-3. Go to OpenShift AI and enter your `<USER_NAME>-toolings` project. In there, go to `Pipelines` and click `Import pipeline`.
+3. Go to OpenShift AI > `Projects` and enter your `<USER_NAME>-toolings` project. In there, go to the `Pipelines` tab and click `Import pipeline`.
 
    ![import-pipeline](images/import-pipeline.png)
 
-4. Give the pipeline a good name, like `Document Ingestion`, and upload the yaml file you just downloaded.
+4. Give the pipeline a good name, like `document-ingestion`, and upload the yaml file you just downloaded. (Lowercase letters, numbers and dashes only: the pipeline server in OpenShift AI 3.6 turns the name into a Kubernetes resource name.)
 
    ![imported-pipeline.png](./images/imported-pipeline.png)
 
-5. Let's start by running it ad-hoc to make sure it works, press on `Actions` in the pipeline view and `Create run`
+5. Let's start by running it ad-hoc to make sure it works, press on `Actions` in the pipeline view and `Create run`.
 
    ![doc-ingest-run.png](./images/doc-ingest-run.png)
 
-6. Give the run a name, like `Ingest physics syllabus`. Scroll down, there are a couple of parameters. You need to change the Llama Stack values as below:
+6. Give the run a name, like `Ingest biotechnology syllabus`.
 
-   **llama_stack_url**: `http://llama-stack-service.<USER_NAME>-test.svc.cluster.local:8321`
+   OpenShift AI 3.6 can also track pipeline runs in MLflow. Under `MLflow integration`, keep `Enable MLflow experiment tracking` ticked, choose `Create new MLflow experiment` and call it `document-ingestion` (the `Create run` button stays disabled until an experiment is set).
 
-   **prod_llama_stack_url**: `http://llama-stack-service.<USER_NAME>-prod.svc.cluster.local:8321`
+   ![mlflow-run-experiment](images/mlflow-run-experiment.png)
+
+   Scroll down, there are a couple of parameters. The pipeline runs in your toolings namespace, so you need to point the Milvus values to the full addresses of your test and prod databases:
+
+   **milvus_uri**: `http://milvus-test.<USER_NAME>-test.svc.cluster.local:19530`
+
+   **prod_milvus_uri**: `http://milvus-prod.<USER_NAME>-prod.svc.cluster.local:19530`
 
 
    It should look something like this:
 
-   ![llama-stack-url](images/llama-stack-url.png)
+   ![milvus-uri](images/milvus-uri.png)
 
 7.  Press `Create run` to start running the pipeline 🏃‍♀️
 

@@ -17,11 +17,13 @@ For Canopy, this means we can serve more students with the same hardware, respon
 
 But before, we need to beef up our workbench a bit, because compressing a model needs a bit more resources.
 
-1. Go to OpenShift AI dashboard, and find your workbench under `<USER_NAME>-canopy` project. Click on the three dots > `Edit workbench`.
+1. Go to the OpenShift AI dashboard, click **Projects** → `<USER_NAME>-canopy` → **Workbenches** tab. Click the three dots next to your workbench > `Edit workbench`.
 
     ![edit-workbench.png](./images/edit-workbench.png)
 
-2. Scroll down to `Deployment size` and increase the CPU and Memory requests & limits as below.
+2. Scroll down to `Deployment size`, expand `Customize resource requests and limits` and increase the CPU and Memory requests & limits as below:
+
+    **CPU requests:** 3, **CPU limits:** 4, **Memory requests:** 6 GiB, **Memory limits:** 8 GiB
 
     ![cpu-memory.png](./images/cpu-memory.png)
 

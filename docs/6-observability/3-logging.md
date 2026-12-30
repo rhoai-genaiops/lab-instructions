@@ -2,7 +2,7 @@
 
 While metrics answer "how much?" and "how fast?", logs answer "what exactly happened?" They're the detailed notes capturing exactly what happened, when, and in what context.
 
-## Aggregating Loggings for LokiStack
+## Aggregating Logs with LokiStack
 
 OpenShift's built-in logging uses LokiStack to automatically collect anything your application writes to STDOUT or STDERR - no explicit configuration needed. Logs are collected via a collector running on each node, then indexed as time-series JSON in LokiStack.
 
@@ -24,8 +24,8 @@ Let's see what Canopy is telling us in its logs.
 
    <!-- This LogQL query uses:
    - `log_type="application"`: Only application logs (not infrastructure/system logs)
-   - `kubernetes_pod_name=~"canopy-ui.*"`: Regex matching any canopy-ui pod
-   - `kubernetes_namespace_name="<USER_NAME>-test"`: Your test environment namespace -->
+   - `kubernetes_pod_name=~"canopy-backend.*"`: Regex matching any canopy-backend pod
+   - `kubernetes_namespace_name="<USER_NAME>-canopy"`: Your namespace -->
 
 3. Click **Run Query** to see Canopy's recent logs streaming in real-time
 
@@ -48,7 +48,7 @@ If Canopy crashes at 2am and restarts automatically, you can still investigate w
 
 Let's create some logs intentionally and then find them - simulating how you'd debug a real issue.
 
-1. In **OpenShift Console → Workloads -> Pods**, connect to the Canopy UI pod Terminal in the `<USER_NAME>-canopy` namespace to run commands inside:
+1. In **OpenShift Console → Workloads → Pods**, select the `<USER_NAME>-canopy` project, click the `canopy-ui-...` pod and open the `Terminal` tab to run commands inside:
 
    ![Logs](./images/logging1.1.png)
 
@@ -66,7 +66,7 @@ Let's create some logs intentionally and then find them - simulating how you'd d
 
    This creates a log file and pipes it to STDOUT (file descriptor 1 of process 1), which OpenShift's logging agent automatically captures.
 
-3. In the `Aggregated Logs` Tab, check the last logs or query specifically for your custom messages (in the Show Query button):
+3. Switch to the `Aggregated Logs` tab of the same pod, check the last logs or query specifically for your custom messages (click `Show Query`, paste the query and click `Run Query`):
 
    ```logql
    { log_type="application", kubernetes_pod_name=~"canopy-ui.*", kubernetes_namespace_name="<USER_NAME>-canopy" } |= `🪄🪄🪄🪄` | json
@@ -74,7 +74,7 @@ Let's create some logs intentionally and then find them - simulating how you'd d
 
    ![Custom Log Messages](./images/logging3.png)
 
-You just simulated what happens when you're debugging an issue: you know what to look for (the llama emojis in this case, or error messages in real scenarios), and you can query logs to find exactly when and where it happened.
+You just simulated what happens when you're debugging an issue: you know what to look for (the magic wand emojis in this case, or error messages in real scenarios), and you can query logs to find exactly when and where it happened.
 
 <!-- ## Logs vs. Metrics: When to Use Each (Move to Slides)
 

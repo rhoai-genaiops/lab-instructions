@@ -29,28 +29,28 @@ In this trace visualization, you can see the waterfall view showing:
 
 MLflow has something called autologging which automatically captures any relevant requests whenever enabled.  
 We will use it here to capture all our OpenAI calls, which is what we use to communicate with the model from the backend.  
-You have already seen the traces in MLFlow, but let's also inspect the timeline data it captures.  
-For now it will be fairly simple tracing, but you will se it more complex tracing as soon as we get to agents 🤖
+You have already seen the traces in MLflow, but let's also inspect the timeline data it captures.  
+For now it will be fairly simple tracing, but you will see more complex tracing as soon as we get to agents 🤖
 
-1. Go to OpenShift AI -> Develop & train -> Experiments (MLflow) -> <USER_NAME>-test project
+1. Go to OpenShift AI → `Observe & monitor` → `Agent traces` and select the `<USER_NAME>-test` project
 
-2. Choose either the summarization or information-search experiment. Information Search will have a bit more tracing but both are fine
+2. Choose either the `summarization` or `information-search` experiment. Information Search will have a bit more tracing but both are fine
 
-3. Go into Traces and choose the latest trace you sent and go to `Details & Timelines`
+3. Go into `Traces` and click the latest trace you sent. The trace opens with the `Spans` tree on the left and the details of the selected span on the right
 
    ![trace-timeline.png](./images/trace-timeline.png)
 
 4. In here you can see the full breakdown of the trace, including all spans and relevant metadata.  
-   Click around a bit and see what's described in each span. You will even find information about which model was used if you look under `Completions`
+   Click around a bit and see what's described in each span. You will even find information about which model was used if you click the `Completions` span and look at the `model` field
 
    ![model-name-completions.png](./images/model-name-completions.png)
 
-5. You can also press the `Timeline` buttton to get a full breakdown of how long each span took
+5. You can also click the `Show execution timeline` button (next to `Spans`) to get a full breakdown of how long each span took
 
    ![timeline-breakdown.png](./images/timeline-breakdown.png)
 
 
-Note that this trace only captures spans that MLflow directly sees, so we don't have OGX or the frontend in here for example.  
+Note that this trace only captures spans that MLflow directly sees, so we don't have the model server or the frontend in here for example.  
 To add more information about parts of the stack outside MLflow we can `instrument` those pieces, either automatically or manually.  
 Since MLflow gives us all the information relevant for us right now though, we will not be doing any instrumentation here.
 

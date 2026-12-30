@@ -6,7 +6,7 @@
 
 RDU is expanding Canopy to handle student-related confidential data: grades, academic records, and personalized tutoring interactions. With regulations like FERPA and institutional security policies, sharing this data with external cloud providers isn't an option. The solution? Run your own LLM on-prem.
 
-This module walks you through deploying models directly on your OpenShift cluster using vLLM. You'll learn how to evaluate models based on your hardware constraints, serve them locally, and update your Llama Stack and Canopy configurations to use these self-hosted endpoints. By the end, you'll have a fully functional on-prem AI stack that keeps sensitive data exactly where it belongs: on your own infrastructure.
+This module walks you through deploying models directly on your OpenShift cluster using vLLM. You'll learn how to evaluate models based on your hardware constraints, serve them locally, and update Canopy's configuration to use these self-hosted endpoints. By the end, you'll have a fully functional on-prem AI stack that keeps sensitive data exactly where it belongs: on your own infrastructure.
 
 # 🖼️ Big Picture
 ![big-picture-onprem.jpg](images/big-picture-onprem.jpg)
@@ -16,7 +16,7 @@ This module walks you through deploying models directly on your OpenShift cluste
 * Understand when and why to deploy LLMs on-premises versus using cloud endpoints
 * Learn how to read model cards and evaluate models for specific hardware constraints
 * Deploy LLMs using vLLM serving runtime on Red Hat OpenShift AI
-* Configure Llama Stack to use locally-hosted model endpoints
+* Point applications and guardrails to locally-hosted model endpoints
 * Update Canopy to interact with on-prem models
 * Compare performance characteristics
 

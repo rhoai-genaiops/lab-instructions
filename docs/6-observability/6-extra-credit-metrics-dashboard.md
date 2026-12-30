@@ -2,7 +2,7 @@
 
 ### Exploring Pre-configured Dashboards
 
-The Grafana instance you deployed includes several pre-configured dashboards for monitoring your complete AI stack: the shared vLLM model, your Canopy UI, your Canopy Backend and LlamaStack.
+The Grafana instance you deployed includes several pre-configured dashboards for monitoring your complete AI stack: the shared vLLM model, your Canopy UI and your Canopy Backend.
 
 ### Dashboard 1: vLLM Shared Model Performance
 
@@ -44,7 +44,7 @@ Your Canopy UI is the user facing interface - the web application where users as
 
 <!-- TODO: Add autoinstrumentation explanation also here. Canopy UI/Backend relies also in the auto-instrumentation to publish some metrics -->
 
-1. In Grafana, navigate to **Dashboards → Browse → `<USER_NAME>-toolings Canopy Dashboards`**
+1. In Grafana, navigate to **Dashboards** and expand the **`<USER_NAME>-Toolings Canopy Dashboards`** folder
 
 2. Open the **Canopy UI Metrics Dashboard**:
 
@@ -54,7 +54,7 @@ Your Canopy UI is the user facing interface - the web application where users as
 
 3. **Generate Traffic to See Metrics**: If the dashboard is empty, open your Canopy UI in test environment and interact with it.
 
-   For example, copy paste a large text and click the **Summarize** button 3-5 times. This generates traffic through the entire stack (UI → Backend → LlamaStack) and populates all panels including "Backend Request Duration".
+   For example, copy paste a large text into the Summarization chat and click **Send 💬** 3-5 times. This generates traffic through the entire stack (UI → Backend → model) and populates all panels including "Backend Request Duration".
 
    Wait 10-15 seconds for Prometheus to scrape the metrics, then refresh the Grafana dashboard.
 
@@ -80,7 +80,7 @@ The UI dashboard helps you understand the user experience. High latencies or err
 
 ### Dashboard 3: Canopy-Backend Metrics
 
-Your Canopy Backend is the API layer that orchestrates calls between the UI and LlamaStack. This dashboard reveals backend performance and bottlenecks.
+Your Canopy Backend is the API layer that orchestrates calls between the UI and the models. This dashboard reveals backend performance and bottlenecks.
 
 1. In the same Grafana folder, open the **Canopy Backend Metrics Dashboard** to see:
 
@@ -98,42 +98,12 @@ Your Canopy Backend is the API layer that orchestrates calls between the UI and 
    - **Endpoint Performance Summary**: Table view with request rate, latency, and error rate per endpoint
 
    **External Service Metrics:**
-   - **LLM Call Duration (Outbound to llamastack)**: How long calls to the shared vLLM model are taking (p50, p95, p99)
+   - **LLM Call Duration (Outbound to the model)**: How long calls to the shared vLLM model are taking (p50, p95, p99)
    - **HTTP Status Distribution**: Success vs. error responses from the backend
 
    ![Metrics Dashboard](./images/metrics3.2.png)
 
 The backend dashboard is crucial for debugging performance issues.
-
----
-
-⚠️⚠️  This dashboard is under construction. We'll be back shortly. ⚠️ ⚠️ 
-
-### Dashboard 4: LlamaStack Token Metrics
-
-LlamaStack orchestrates LLM calls between Canopy Backend and vLLM, tracking token usage through OpenTelemetry. And why metrics here differ from vLLM? Because your LlamaStack tracks specifically your app's token usage, while vLLM shows total infrastructure load. Since the vLLM model in `ai501` is shared, these dashboards show different perspectives.
-
-1. Open the **LlamaStack Metrics Dashboard**:
-
-   > **Tip**: Expand the time range to 1-3 hours if metrics appear sparse.
-
-2. **Generate Traffic to See Metrics**: If the dashboard is empty, generate some inference requests from your code-server terminal:
-
-   ```bash
-   for i in {1..10}; do echo "Request $i:"; curl -s -X POST "http://llama-stack-service.<USER_NAME>-canopy.svc.cluster.local:8321/v1/chat/completions" -H "Content-Type: application/json" -d '{"model":"llama32","messages":[{"role":"user","content":"Hello, how are you?"}],"stream":false}' | jq -r '.usage.total_tokens // "error"'; sleep 2; done
-   ```
-
-   This sends 10 non-streaming requests to your LlamaStack instance. The metrics are batched every 60 seconds, so wait a minute then refresh the dashboard to see the token counts.
-
-   ![Metrics Dashboard](./images/metrics4.png)
-
-   **Dashboard Panels:**
-   - **Token Usage Overview**: Total, prompt, and completion tokens (last hour) plus real-time rate (tokens/sec)
-   - **Token Processing Rate**: Time-series graph showing prompt, completion, and total token throughput
-   - **Cumulative Token Usage**: Growing total since deployment
-   - **Model Summary Table**: Per-model/provider token breakdown
-
-   > **⚠️ Limitations**: LlamaStack telemetry only tracks non-streaming inference requests ([#3981](https://github.com/llamastack/llama-stack/issues/3981)) and doesn't instrument other APIs like agents or safety checks ([#2596](https://github.com/llamastack/llama-stack/issues/2596)). Canopy's streaming traffic won't appear here.
 
 <!-- ## Understanding the Metrics Flow
 

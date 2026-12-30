@@ -52,72 +52,86 @@ Perfect for getting started while you wait for GPU allocation!
 
 ## 🚀 How Do I Serve a Model?
 
-Serving a model means making it accessible via an API endpoint that applications—like Canopy or the Llama Stack Playground—can call. Instead of embedding the model directly in your application, you deploy it as a standalone service that responds to inference requests.
+Serving a model means making it accessible via an API endpoint that applications—like Canopy or the Gen AI Playground—can call. Instead of embedding the model directly in your application, you deploy it as a standalone service that responds to inference requests.
 
 In OpenShift AI, we use **KServe** with **vLLM** as the serving runtime to deploy models as containerized workloads. vLLM provides efficient inference with features like continuous batching and PagedAttention for optimized memory usage.
 
 ### Deploy Your First On-Prem Model
 
-1. Navigate to **OpenShift AI** → **AI hub** → **Models** and choose `Other models`. Find `TinyLlama` there.
+1. Navigate to **OpenShift AI** → **AI hub** → **Models**. On the **Catalog** tab, filter by `Other Models` and find `TinyLlama-1.1B-Chat-v1.0`.
 
     ![model-catalog.png](./images/model-catalog.png)
 
-2. Click TinyLlama and read its model card. Pretty much the same thing what we read in Hugging Face. On the upper right corner, click **Deploy**.
+2. Click `TinyLlama-1.1B-Chat-v1.0` and read its model card. Pretty much the same thing we read in Hugging Face. On the upper right corner, click **Deploy model**.
 
     ![model-catalog-2.png](./images/model-catalog-2.png)
 
-3. Select `<USER_NAME>-canopy` as **Project**, and fill in the form with the following settings:
+3. The **Deploy a model** wizard has 5 steps. In **Preconfigure deployment**, select `<USER_NAME>-canopy` as **Project** and click `Next`.
+
+    ![tiny-project.png](./images/tiny-project.png)
+
+4. **Model details** are already imported from the model catalog (the model is pulled from `oci://quay.io/rh-aiservices-bu/tinyllama:1.0` as a `Generative AI model`). Nothing to change here, click `Next`.
+
+5. In **Model deployment**, fill in the form with the following settings:
 
     **Model deployment name:** `tinyllama`
 
     Here, click `Edit resource name`
-    
+
     ![tinyllama-name.png](images/tinyllama-name.png)
-    
-    ..and replace `tinyllamatinyllama-11b-chat-v1` with just `tinyllama`. 
+
+    ..and replace `tinyllamatinyllama-11b-chat-v1` with just `tinyllama`.
 
     ![tinyllama-name2.png](images/tinyllama-name2.png)
 
-4. In Hardware profiles: Expand `Customize resource requests and limits` to give a bit more CPU to TinyLlama:
+6. Leave **Deployment method** as `Inference service`. In **Hardware profile**, expand `Customize resource requests and limits` to give a bit more CPU to TinyLlama:
 
-    **CPU Request:** 3
+    **CPU requests:** 3
 
-    **CPU Limit:** 4
+    **CPU limits:** 4
 
-    **Memory Request:** 6 GiB
+    **Memory requests:** 6 GiB
 
-    **Memory Limit:** 8 GiB
+    **Memory limits:** 8 GiB
 
     ![tiny-resources.png](./images/tiny-resources.png)
 
-    Now click `Next`.
-
-5. **Deployment Resource:** `CUSTOM - vLLM Serving Runtime for CPU`
+7. Under **Serving runtime template**, choose `Manual selection` and select `vLLM CPU (x86) ServingRuntime for KServe`. This is the CPU build of vLLM that comes with OpenShift AI. Keep **Replica count** as `1` and click `Next`.
 
     ![tiny-deploy.png](./images/tiny-deploy.png)
 
-    Don't hit `Next` yet!
+8. In **Advanced settings**, leave **Model access** and **Token authentication** unchecked (they are unchecked by default):
 
-6. Don't change anything on this page. Especially For **Model access** and **Token authentication**, leave them unchecked.
+    - `Make model deployment available through an external route` stays **unchecked**, because we don't want our model to be accessible outside of the cluster.
+    - `Require token authentication` stays **unchecked**, because we'll get back to this a bit later :)
 
-    - **Uncheck** `Make deployed models available through an external route` Because we don't want our model to be accesible outside of the cluster.
-    - **Uncheck** `Require token authentication` Because we'll get back to this a bt later :)
+    Under **Configuration parameters**, add the following to **Additional runtime arguments**:
 
-  Click `Next` to review the deployment.
+    ```
+    --max-model-len=2048
+    --gpu-memory-utilization=0.5
+    ```
 
-7. The review should look like this:
+    - `--max-model-len=2048`: TinyLlama's context window is 2048 tokens.
+    - `--gpu-memory-utilization=0.5`: despite its name, on CPU this is the share of the pod's memory vLLM reserves for the model and its KV cache. The default (0.92) wants almost all of the 8 GiB, more than is free when the pod starts, and vLLM refuses to start. Half of it (4 GiB) is plenty for a 1.1B model.
 
-  ![tiny-review.png](./images/tiny-review.png)
+    ![tiny-args.png](./images/tiny-args.png)
 
-  Then click `Deploy model`!
+    Don't change anything else on this page and click `Next` to review the deployment.
 
-- Watch the deployment progress. Wait until the status becomes `Started`, indicating the model is ready to serve requests.
+9. The review should look like this:
+
+    ![tiny-review.png](./images/tiny-review.png)
+
+    Then click `Deploy model`!
+
+10. You'll land on **AI hub** → **Models** → **Deployments**. Watch the deployment progress and wait until the status becomes `Ready`, indicating the model is ready to serve requests.
 
     ![tiny-deployed.png](./images/tiny-deployed.png)
 
 ## 🌐 How Do I Access the Model?
 
-Once deployed, your model gets an internal REST endpoint following the OpenAI-compatible API format. The enpoint URL follows this pattern:
+Once deployed, your model gets an internal REST endpoint following the OpenAI-compatible API format. The endpoint URL follows this pattern:
 
 ```
 http://<model-name>-predictor.<namespace>.svc.cluster.local:8080/v1
@@ -129,7 +143,7 @@ Since you deployed TinyLlama in your `<USER_NAME>-canopy` namespace, it'll be li
 http://tinyllama-predictor.<USER_NAME>-canopy.svc.cluster.local:8080/v1
 ```
 
-Alternatively, you can see it by clicking `Internal endpoint` on the dashboard.
+Alternatively, you can see it by clicking `Internal endpoint` in the deployments list.
 
 ![tiny-endpoint.png](./images/tiny-endpoint.png)
 
@@ -158,5 +172,5 @@ You should see a JSON response with the model's reply. The response time might b
 
 Maybe it's not super fast for your taste, but it works! And most importantly, your data never leaves your infrastructure.
 
-Now let's update Llama Stack and Canopy to use this new on-prem endpoint.
+Now let's update Canopy to use this new on-prem endpoint.
 

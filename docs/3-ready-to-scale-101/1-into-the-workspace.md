@@ -15,7 +15,7 @@ You’ll use this environment to:
 
 By the end of this section, you'll have a better grasp of how to integrate a model into your own workflows and applications — and set the stage for more advanced use cases.
 
-1. Go back to [OpenShift AI](https://data-science-gateway.<CLUSTER_DOMAIN>/).
+1. Go back to [OpenShift AI](https://rh-ai.<CLUSTER_DOMAIN>/).
 
    ![openshift-ai.png](./images/openshift-ai.png)
 
@@ -29,7 +29,7 @@ By the end of this section, you'll have a better grasp of how to integrate a mod
 
     **Notebook Image:** 
 
-    - Image selection: `AI501 - Custom Code Server` (at the end of the list😌)
+    - Image selection: `AI501 - Custom Code Server` (first in the list😌)
   
     **Deployment size**
     - Hardware profile: `default-profile`
@@ -53,7 +53,7 @@ When its Status is Ready, open it by clicking its name and use your credentials 
 
    ![code-server-terminal.png](./images/code-server-terminal.png)
 
-5. Clone the Canopy experimentation repository that has some Notebooks, and let's learn more about Llama Stack!
+5. Clone the Canopy experimentation repository that has some Notebooks, and let's get experimenting!
 
    ```bash
    git clone https://<USER_NAME>:<PASSWORD>@gitea-gitea.<CLUSTER_DOMAIN>/<USER_NAME>/experiments.git

@@ -2,7 +2,7 @@
 
 RAG is, in its simplest form, just about sending more information into the prompt that the model can use to answer more intelligently/grounded.  
 
-Our prompt can with RAG look something like this:
+Our prompt with RAG can look something like this:
 
 ```
 You are a helpful, respectful and honest assistant named Canopy built to answer scientific questions.
@@ -21,6 +21,6 @@ However, we can't send the entire knowledge of the universe of text in as contex
 
 Here we have a lot of options, the simplest just being keyword search, but imagine if we could search **semantically** instead.  
 
-**Embeddings** let us do just that, to learn about embeddings, go into your workbench and run through `experiments\5-rag\1-embeddings.ipynb`.  
+**Embeddings** let us do just that, to learn about embeddings, go into your workbench and run through `experiments/5-rag/1-embeddings.ipynb`.  
 
 When you are done, continue to vector databases to learn how we can store these embeddings.

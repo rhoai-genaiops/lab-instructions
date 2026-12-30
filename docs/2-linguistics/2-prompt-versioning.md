@@ -24,15 +24,13 @@ We are going to store our prompts on our Prompt Registry, add notes, tags, etc w
 
 1. Let's go to `Gen AI studio` > `Prompts` from the left menu. Select **<USER_NAME>-canopy** project from top and store your favourite Summarization prompt under the experiment environment. We'll get to talk about production later 🤫🤫🤫
 
-    _Note: We will be able to store prompts directly from the Playground very soon._
-
-    ![prompt-registry.png](./images/prompt-registry.png)
-
-2. Click `Create prompt` and call it: `summarization`. 
+2. Click `➕ Or create a prompt manually` and call it: `summarization`. 
 
     ```bash
     summarization
     ```
+
+    ![prompt-registry.png](./images/prompt-registry.png)
 
     And paste your new favourite System Prompt for the task 🫶 While you're at it, you can add a nice commit message there too, and hit `Create`. 
 

@@ -34,11 +34,11 @@ In OpenShift, you have an experimentation environment which is called `<USER_NAM
 
     Password: `<PASSWORD>`
 
-    After logging in, you will see the Projects page:
+    After logging in, you will see the Projects page. If a welcome tour pops up, you can click `Skip tour`:
 
     ![openshift-console.png](./images/openshift-console.png)
 
-2. Expand `Helm` section from the left menu, click `Releases` and make sure you are on `<USER_NAME>-canopy` project. Then from the top right select `Create Helm Release`. 
+2. Expand `Ecosystem` from the left menu, click `Helm` and make sure you are on `<USER_NAME>-canopy` project (not `All Projects`). Then from the top right select `Create` > `Helm release`. 
 
     ![add-helm.png](./images/add-helm.png)
 
@@ -67,7 +67,7 @@ In OpenShift, you have an experimentation environment which is called `<USER_NAM
 
     ![canopy-ui-ocp.png](./images/canopy-ui-ocp.png)
 
-    _Note: The other pod represents your GenAI playground._
+    _Note: The other pods (`lsd-genai-playground` and `genai-pgvector`) belong to your Gen AI playground._
 
 ### 🧪 2. Try the Summarization UI
 
@@ -79,7 +79,7 @@ In OpenShift, you have an experimentation environment which is called `<USER_NAM
 
 We know that you just put your best system prompt to the registry but let's see how you can continue experimenting with system prompts without rebuilding your Canopy application. 
 
-1. Go back to [OpenShift AI](https://data-science-gateway.<CLUSTER_DOMAIN>/) > `Gen AI stuido` > `Prompts` > `Summarization prompt` under `<USER_NAME>-canopy` project. And register a new version by clicking `Create prompt version`. Add a change that you may recognize in the response. Something like "use bullet points" or "only respond in emojis", just for the sake of test, you can rollback to your initial prompt (by deleting the new one, we will have nicer ways to rollback later) if you wish as it is stored in the registry :)
+1. Go back to [OpenShift AI](https://rh-ai.<CLUSTER_DOMAIN>/) > `Gen AI stuido` > `Prompts` > `Summarization prompt` under `<USER_NAME>-canopy` project. And register a new version by clicking `Create prompt version`. Add a change that you may recognize in the response. Something like "use bullet points" or "only respond in emojis", just for the sake of test, you can rollback to your initial prompt (by deleting the new one, we will have nicer ways to rollback later) if you wish as it is stored in the registry :)
 
     ![summarization-prompt-3.png](./images/summarization-prompt-3.png)
 

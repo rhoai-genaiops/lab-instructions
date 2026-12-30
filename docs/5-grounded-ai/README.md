@@ -14,20 +14,16 @@ At RDU, we're building Canopy to help educators and students interact with vast 
 # 🔮 Learning Outcomes
 
 * Understand RAG and how it gives AI access to your course materials
-* Deploy vector databases and build RAG systems with Open GenAI Stack (OGX)
+* Deploy vector databases and serve a shared embedding model to build RAG systems
 * Process complex PDFs and documents using Docling
 * Create intelligent educational assistants that cite their sources
 * Deploy production-ready knowledge systems using GitOps
 
-![LLS RAG Pic](images/rag0.png ':size=50%')
-
 # 🔨 Tools used in this module
 
-* **[Open GenAI Stack, formerly known as Llama Stack](https://ogx-ai.github.io/)** - An open-source framework for building generative AI applications
-* **OGX RAG APIs**: Three-layer architecture for building retrieval-augmented applications
 * **Milvus Vector Database**: High-performance vector database for semantic search and retrieval
+* **Embedding model served with OpenShift AI**: `all-MiniLM-L6-v2` from the Red Hat AI model catalog, shared by every component through an OpenAI-compatible API
 * **Docling**: Advanced document processing pipeline for PDF analysis and content extraction
-* **RAG Tools**: Document ingestion, chunking, and querying capabilities
-* **Vector IO & KeyValue IO**: Low-level storage interfaces for different data types
+* **Kubeflow Pipelines**: Automated document ingestion - chunking, embedding and storing documents
 * **OpenShift & Helm Charts**: To deploy RAG infrastructure in development and production environments
 * **Enhanced Canopy**: Your educational AI assistant, now with memory and document awareness

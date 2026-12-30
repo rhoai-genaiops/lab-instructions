@@ -112,7 +112,7 @@ flowchart LR
         BIZ[Biz Canopy]
         LIB[Lib Canopy]
     end
-    subgraph MaaS["MaaS Gateway (LiteMaaS)"]
+    subgraph MaaS["MaaS Gateway"]
         GW[API Gateway]
         TRACK[Usage Tracking]
         KEYS[API Keys]
@@ -151,54 +151,45 @@ If you can't measure it, you can't manage it. MaaS provides full visibility into
 
 ---
 
-## 🏗️ Introducing LiteMaaS
+## 🏗️ Models-as-a-Service in OpenShift AI
 
-For this module, we'll use **LiteMaaS** — a lightweight, Open Source, Models-as-a-Service proof-of-concept application
+Good news: you don't need to build any of this yourself. OpenShift AI comes with **Models-as-a-Service (MaaS)**. The platform team turns it on once, and from then on a model can be *published* as a service: deployed once, shared by everyone, behind one gateway.
 
 ```mermaid
-flowchart TB
-    subgraph Users
-        U[Users]
+flowchart LR
+    subgraph Consumers
+        C1[Canopy]
+        C2[Your notebook]
+        C3[Another team's app]
     end
-    subgraph Frontend["Frontend (React + PatternFly 6)"]
-        UM[User Management]
-        AK[API Keys]
-        UD[Usage Dashboard]
+    subgraph MaaS["MaaS gateway: https://maas.&lt;CLUSTER_DOMAIN&gt;/v1"]
+        A[Authorino<br/>is this API key valid?]
+        L[Limitador<br/>is there budget left?]
     end
-    subgraph Backend["Backend (Fastify + PostgreSQL)"]
-        AUTH[Auth]
-        PROXY[API Proxy]
-        ANALYTICS[Analytics]
+    subgraph Models["ai501 (deployed once)"]
+        M1[Llama 3.2 3B]
+        M2[Llama 3.2 3B FP8]
     end
-    subgraph External
-        OAUTH[OpenShift OAuth]
-        LITELLM[LiteLLM Proxy]
-        MODEL[Model Backend]
-    end
-    U --> Frontend
-    Frontend --> Backend
-    AUTH <--> OAUTH
-    PROXY --> LITELLM
-    LITELLM --> MODEL
+    C1 & C2 & C3 -->|sk-oai-... key| A --> L --> M1 & M2
+    K[MaaS API<br/>API keys] -.-> A
 ```
 
-**Key Components:**
+Everything is described with a few Kubernetes resources, and each one belongs to a persona:
 
-| Component | Technology | Purpose |
-|-----------|------------|---------|
-| **Frontend** | React + PatternFly 6 | Beautiful, accessible admin & user UIs |
-| **Backend** | Fastify + Node.js | Fast, modern API server |
-| **Database** | PostgreSQL | Users, API keys, usage data, audit logs |
-| **Proxy** | LiteLLM | OpenAI-compatible API across different backends |
-| **Auth** | OAuth2/JWT | OpenShift integration, seamless SSO |
+| Resource | What it says | Who owns it |
+|---|---|---|
+| `LLMInferenceService` + `MaaSModelRef` | "This model is published through the MaaS gateway" | 🔧 AI Engineer |
+| `MaaSAuthPolicy` | "These users or groups *may* use these models" | 👩‍💼 Service Admin |
+| `MaaSSubscription` | "This user gets *this many tokens per minute* on these models" | 👩‍💼 Service Admin |
+| API key (`sk-oai-...`) | "This app calls the models on behalf of this user and subscription" | 👤 Consumer |
 
-**Why LiteMaaS?**
+A few things make it a good fit for us:
 
-* ✅ Open source and extensible
-* ✅ OpenAI-compatible API (works with existing tools)
-* ✅ Three-tier role hierarchy: admin → adminReadonly → user
-* ✅ Built-in usage tracking and budgets
-* ✅ Designed for OpenShift environments
+* ✅ **One OpenAI-compatible endpoint** for every model: existing tools and SDKs just work
+* ✅ **Governance as Kubernetes resources**: so you can manage it with GitOps, like the rest of Canopy
+* ✅ **Token budgets per subscription**: enforced at the gateway, before a request ever reaches a GPU
+* ✅ **No subscription, no models**: users only see what they've been given
+* ✅ **Part of the platform**: nothing extra to install or keep alive
 
 ---
 
@@ -228,6 +219,6 @@ Before moving on, let's make sure the key concepts are clear:
 - 👤 **Consumer** — Uses the API to build applications
 </details>
 
-Now that you understand *why* MaaS exists, it's time to build one!
+Now that you understand *why* MaaS exists, let's see what our platform team has already prepared.
 
-In the next lesson, you'll put on your 🔧 **AI Engineer** hat and deploy LiteMaaS on OpenShift.
+In the next lesson, you'll put on your 🔧 **AI Engineer** hat and look at how a model gets published as a service.

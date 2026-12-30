@@ -10,7 +10,7 @@ Let's start with the prompts.
 
   ![prompt-toolings](./images/prompt-toolings.png)
 
-1. Click `Create prompt` and call it the same name we used before; `summarization`. And paste the System Prompt you want to take into test environment.
+1. Click `Or create a prompt manually` and call it the same name we used before; `summarization`. And paste the System Prompt you want to take into test environment.
 
   You can optionally add a nice commit message there too, and hit `Create`. 
 
@@ -48,20 +48,19 @@ Let's start with the prompts.
     BACKEND_ENDPOINT: "http://canopy-backend:8000"
     image:
       name: "canopy-ui"
-      tag: "0.12"
+      tag: "0.13"
     ```
 3. For `backend`, paste the below yaml to test and prod `config.yaml` files. Mind that they are pointing to different aliases, although for now they are the same. As we iterate over prompts, we'll see this is going to change.
 
     TEST (`genaiops-gitops/canopy/test/backend/config.yaml`):
 
     ```yaml
-    ---
     repo_url: https://gitea-gitea.<CLUSTER_DOMAIN>/<USER_NAME>/backend
     chart_path: chart
     summarization:
       enabled: true
       model: llama32
-      endpoint: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+      endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
       mlflow_prompt: summarization
       mlflow_prompt_version: latest # 👈 always on latest
     ```
@@ -69,13 +68,12 @@ Let's start with the prompts.
     PROD (`genaiops-gitops/canopy/prod/backend/config.yaml`):
 
     ```yaml
-    ---
     repo_url: https://gitea-gitea.<CLUSTER_DOMAIN>/<USER_NAME>/backend
     chart_path: chart
     summarization:
       enabled: true
       model: llama32
-      endpoint: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+      endpoint: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
       mlflow_prompt: summarization
       mlflow_prompt_version: prod # 👈 what we wrote as alias
     ```
@@ -86,7 +84,7 @@ Let's start with the prompts.
     chart_path: charts/llama-stack-operator-instance
     models:
       - name: "llama32"
-        url: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+        url: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
     ```  -->
 
   <!-- For now, we are happy with the default Llama Stack values. We will get some exciting updates as we continue to the other chapters :) -->

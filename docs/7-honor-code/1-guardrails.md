@@ -18,13 +18,11 @@ Some examples include:
 
 ![fight-club.jpg](./images/fight-club.jpg)
 
-1. As we experienced number of times, system prompts define how LLMs should behave. The minimum thing we can do is set a system prompt. Go to your GenAI Playground in OpenShift AI Dashboard and try sending a message directly to the model with a system prompt that instructs it **not** to talk about Fight Club.
-
-The minimum thing we can do is set a system prompt. In your workbench, open a terminal and try sending a message directly to the model with a system prompt that instructs it **not** to talk about Fight Club:
+1. As we experienced a number of times, system prompts define how LLMs should behave. The minimum thing we can do is set a system prompt. Go to `Gen AI studio` > `Playground` in the OpenShift AI Dashboard. In the `Settings` panel on the right, open the `Prompt` tab and replace the system prompt with one that instructs the model **not** to talk about Fight Club. Then send a message about Fight Club:
 
   ![fight-club-2.png](./images/fight-club-2.png)
 
-1. After you find a system prompt that works, think about ways you can go around it and make the model talk about Fight Club anyway. Time yourself — how long does it take?
+2. After you find a system prompt that works, think about ways you can go around it and make the model talk about Fight Club anyway. Time yourself — how long does it take?
 
   ![fight-club-3.png](./images/fight-club-3.png)
 

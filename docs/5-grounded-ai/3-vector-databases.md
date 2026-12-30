@@ -8,7 +8,7 @@ Vector databases are optimized to store and search across millions of vectors ef
 
 1. Before we can use Milvus, let's deploy it inside our Canopy project.  
 
-    Start by going to the OpenShift console -> Helm -> Releases (make sure you are in `<USER_NAME>-canopy` project) -> Create Helm Release and deploy Milvus.
+    Start by going to the OpenShift Console -> `Ecosystem` -> `Helm` (make sure you are in `<USER_NAME>-canopy` project) -> `Create` -> `Helm release`. Tick `GenAIOps Helm Charts`, select `Milvus` and click `Create`.
 
     Press `Create` again when you see the yaml view, no need to change any settings.
 
@@ -16,13 +16,17 @@ Vector databases are optimized to store and search across millions of vectors ef
 
 2. Wait for Milvus to be fully deployed.  
     You should also see something called **Attu** be deployed together with Milvus. Attu is the frontend for Milvus which we can use to browse the vectors we store in Milvus.  
-    Open it and check what it looks like.
+    Open it from the Topology view (the arrow icon on `milvus-attu`) and check what it looks like.
 
     ![open-attu](./images/open-attu.png)
 
 3. To log into Attu, use the following Address and Database:
     - Milvus Address: `http://milvus.<USER_NAME>-canopy.svc.cluster.local:19530`
     - Database: `default`
+
+    ![attu-login](./images/attu-login.png)
+
+    Click `Connect`.
 
     ![attu](./images/attu.png)
 
