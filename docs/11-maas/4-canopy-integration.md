@@ -132,6 +132,18 @@ What happens when an app uses more than its budget? Put your 👩‍💼 Service
 
 3. Now remove the `models` block again (back to the chart defaults), push, and let Argo CD sync. Canopy is going to need those tokens. 😄
 
+## 👀 See your own usage
+
+Every call through the MaaS gateway leaves a usage record: which subscription, which key, which model, how many tokens, and whether it got through. You can see your own in the dashboard.
+
+Go to **Observe & monitor** → **Metrics** → **My Usage**. You only see your own calls, across all your subscriptions. Set **View by** to `By API key` to see each key on its own line. That's one reason for a key per app: you can tell Canopy's usage from your experiments at a glance. The 429s you just caused show up under **Total rate limited**.
+
+![maas-my-usage-keys.png](./images/maas-my-usage-keys.png)
+
+<p class="tip">
+💡 The <b>Usage</b> tab next to it is the platform team's view of everybody's usage.
+</p>
+
 ## 🌳 Step 4: Connect Canopy
 
 1. Store the key in a Secret in your experimentation environment. In the workbench terminal:
@@ -176,7 +188,7 @@ What happens when an app uses more than its budget? Put your 👩‍💼 Service
 
     Click **Upgrade**.
 
-4. Open the [Canopy UI](https://canopy-ui-<USER_NAME>-canopy.<CLUSTER_DOMAIN>) and summarize something, the Turkish tea text from earlier chapters works great ☕️. The answer looks the same as before... but every token now goes through the MaaS gateway, against Canopy's own key and budget. 🎉 Try a prompt injection too: NeMo still stops it before anything reaches the model.
+4. Open the [Canopy UI](https://canopy-ui-<USER_NAME>-canopy.<CLUSTER_DOMAIN>) and summarize something, the Turkish tea text from earlier chapters still works great ☕️. The answer looks the same as before... but every token now goes through the MaaS gateway, against Canopy's own key and budget. 🎉 Try a prompt injection too: NeMo still stops it before anything reaches the model.
 
     If something doesn't answer, check the logs: `oc logs deploy/canopy-backend -n <USER_NAME>-canopy` and `oc logs deploy/canopy-guardrails -n <USER_NAME>-canopy`. A `401` means the key is wrong, a `404` usually means the model ID is missing its `publishers/ai501/models/` prefix.
 
