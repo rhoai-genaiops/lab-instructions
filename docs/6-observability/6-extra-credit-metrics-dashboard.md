@@ -17,7 +17,7 @@ Open the **vLLM AI501 Metrics Dashboard** to see AI-specific performance metrics
    **Token Throughput Metrics:**
    - **Generation Token Throughput (TPS)**: How many tokens per second the model is generating. This measures how fast the response streams - higher TPS means faster completion of answers. During peak hours, you want to ensure TPS doesn't degrade. This is fundamentally different from traditional "requests per second" because it measures the model's text generation speed, not just API throughput.
    - **Prompt Token Throughput**: How many prompt tokens per second are being processed (indicates request volume and context size trends)
-   - **Scheduler State**: Number of requests running, waiting, or swapped. High wait queues indicate the shared model is overloaded - a critical signal that doesn't exist in traditional stateless APIs.
+   - **Scheduler State**: Number of requests running or waiting. High wait queues indicate the shared model is overloaded - a critical signal that doesn't exist in traditional stateless APIs.
 
    ![Metrics Dashboard](./images/metrics2.2.png)
 

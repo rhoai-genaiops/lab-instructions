@@ -89,22 +89,13 @@ Let's deploy a Grafana instance in your toolings namespace to support the end-to
 
    ![Grafana Issue 1](./images/grafana-argocd-issue.png)
 
-5. Create a connection to the Prometheus data source: navigate to **Connections** → **Data sources**, choose **UWM Prometheus** (it's already marked as `default`), scroll down to the bottom and click **Save & test**. You should see `Successfully queried the Prometheus API.`
-
-   ![Grafana Data Source 1](./images/grafana-data-source1.png)
-
-   ![Grafana Data Source 2](./images/grafana-data-source2.png)
-
-   _If you don't see the data sources, that means they haven't synced yet. Just refresh the page a couple of times :)_
-
-
-6. To view the dashboards, navigate to **Dashboards** in the left menu and expand the `<USER_NAME>-Toolings Canopy Dashboards` folder.
+5. To view the dashboards, navigate to **Dashboards** in the left menu and expand the `<USER_NAME>-Toolings Canopy Dashboards` folder.
 
    ![Obsv 1](./images/metrics1.png)
 
    _If you don't see all the dashboards, that means they haven't synced yet. Just refresh the page a couple of times :)_
 
-7. Click the **Canopy Backend Metrics Dashboard**. Make sure `UWM Prometheus` is selected in the `datasource` dropdown at the top (it's the default) to view the dashboard for the backend service metrics.
+6. Click the **Canopy Backend Metrics Dashboard**. Make sure `UWM Prometheus` is selected in the `datasource` dropdown at the top (it's the default) to view the dashboard for the backend service metrics.
 
    ![Select Datasource](./images/dashboard-ds.png)
 
