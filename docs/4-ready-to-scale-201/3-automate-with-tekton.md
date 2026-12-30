@@ -125,15 +125,33 @@ We will be triggering it from a Tekton Pipeline, where we both will have a step 
 
     ![new-prompt-eval-pipeline.png](./images/new-prompt-eval-pipeline.png)
 
-13. When the pipeline finish, in OpenShift AI Dashboard, go to `Observe & monitor` > `Agent traces` > select **<USER_NAME>-toolings** as the project > `summarization` > `Evaluation runs` and check the latest evaluation result based on your latest prompt. 
+13. While the pipeline runs, let's set up a **Community Plugin** on the OpenShift AI dashboard to access the GuideLLM results. The evaluation results will show up in Agent traces, and the GuideLLM results are stored in the `test-results` bucket. **Brewet** lets us browse that bucket without leaving the dashboard.
+
+    <p class="warn">
+    💡 Community plugins add new features to the OpenShift AI dashboard at the pace of AI. They are maintained by the community, and you can read more about them at the Field Trips section.
+    </p>
+
+    Go to **Community plugins** > **Brewet** > **Settings**, select **`<USER_NAME>-toolings`** as the project and click **Set Up Brewet**.
+
+    ![brewet-settings.png](./images/brewet-settings.png)
+
+    Select **`test-results`** as the Data Connection and click **Next**.
+
+    ![brewet-setup-1.png](./images/brewet-setup-1.png)
+
+    Keep the defaults on **PVC Selection** and **Configuration** by clicking **Next**, and click **Create** on the **Review** page.
+
+    ![brewet-setup-review.png](./images/brewet-setup-review.png)
+
+14. When the pipeline finishes, in OpenShift AI Dashboard, go to `Observe & monitor` > `Agent traces` > select **<USER_NAME>-toolings** as the project > `summarization` > `Evaluation runs` and check the latest evaluation result based on your latest prompt. 
 
     ![eval-results.png](./images/eval-results.png)
 
     And you can also check the GuideLLM results stored in the S3 bucket as an artifact under the `test-results` bucket. 
 
-    Go to the S4 UI, log in with your `<USER_NAME>` and `<PASSWORD>` and open `Storage Browser` > `test-results`: [https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>/browse/test-results](https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>/browse/test-results). The GuideLLM reports are in the `latest` folder.
+    Go to **Community plugins** > **Brewet** > **Storage** > **Storage Browser**, select **`<USER_NAME>-toolings`** as the project and **`test-results`** as the **Location**. The GuideLLM reports are in the `latest` folder: click the 👁️ icon to preview one, or download it.
 
-    ![guidellm-results.png](./images/guidellm-results.png)
+    ![brewet-guidellm-results.png](./images/brewet-guidellm-results.png)
 
 Congratulations! 🎉  
 

@@ -41,17 +41,17 @@ We are specifically looking to automate the top part, how new documents go into 
 
    [🌲 Redwood Digital University website](https://rdu-website-ai501.<CLUSTER_DOMAIN>)
 
-4. Go to your [S4 instance](https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>) and log in with your usual `<USER_NAME>` and `<PASSWORD>`. If you see a disclaimer, click `Accept`.
+4. We'll upload it with **Brewet**, the community plugin you set up in Ready to Scale 201. In the OpenShift AI dashboard, go to **Community plugins** > **Brewet** > **Storage** > **Storage Browser**, select **`<USER_NAME>-toolings`** as the project and **`documents`** as the **Location**, and click **Upload**.
 
-   ![s4-login](./images/s4-login.png)
+   ![brewet-documents](./images/brewet-documents.png)
 
-5. Under `Storage Browser`, select the `documents` bucket from `Storage Location`, click `Upload Single File`, pick the PDF you downloaded and press `Upload`. 
+5. Drag and drop the PDF you downloaded into the dialog (or click **Upload** to browse for it). Brewet uploads it right away: when it reaches 100%, click **Close**.
 
-   ![s4-upload-pdf.gif](./images/s4-upload-pdf.gif)
+   ![brewet-upload](./images/brewet-upload.png)
 
    Your PDF should now be listed in the `documents` bucket:
 
-   ![s4-documents](./images/s4-documents.png)
+   ![brewet-documents-uploaded](./images/brewet-documents-uploaded.png)
 
    ![trash-gif](https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExaG5ia3k0bWdiNWNiMDB4cWhid20yYWc2endsdm12aHZ2aHJmdnQwZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ytSUKYKGw054uqCHpP/giphy.gif)
 
