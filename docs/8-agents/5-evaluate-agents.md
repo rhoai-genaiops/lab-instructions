@@ -174,7 +174,7 @@ Respond with only "yes" or "no".
     - Did the agent call `search_knowledge_base` for the canopy question?
     - Did it call `find_professors_by_expertise` for the professor question?
 
-6. Commit and push your changes:
+5. Commit and push your changes:
 
     ```bash
     cd /opt/app-root/src/evals/student-assistant
@@ -183,7 +183,7 @@ Respond with only "yes" or "no".
     git push
     ```
 
-7. The eval pipeline should trigger automatically. Go to **OpenShift Pipelines** in your `<USER_NAME>-toolings` project to watch it run!
+6. The eval pipeline should trigger automatically. Go to **OpenShift Pipelines** in your `<USER_NAME>-toolings` project to watch it run!
 
 
 After it has completed you can see the evaluation results MLflow 🎉

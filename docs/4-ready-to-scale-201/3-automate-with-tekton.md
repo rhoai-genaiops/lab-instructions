@@ -74,9 +74,7 @@ We will be triggering it from a Tekton Pipeline, where we both will have a step 
 
 4. Now let's look at it by going to the OpenShift Console -> `Pipelines` -> `Pipelines`, select the `<USER_NAME>-toolings` project and click `canopy-evals-pipeline`.
 
-    You can see that all it does is a simple `git clone` followed by starting the Kubeflow pipeline.  
-
-    After the pipeline is complete it also raises the changes in `test` as a PR to `prod`.
+    You can see that all it does is a simple `git clone`, followed by starting the Kubeflow pipeline and running a GuideLLM performance test against the `test` backend, side by side.
 
     ![tekton-pipeline](images/tekton-pipeline.png)
 
@@ -232,7 +230,7 @@ For example, to add traces from your production environment to the eval dataset:
 1. Go to **OpenShift AI Dashboard** > **Observe & monitor** > **Agent traces** and select `<USER_NAME>-prod`.
 2. Open **summarization** > **Traces** and pick a trace.
 3. Click **Assess** > **Add expectation** (e.g., `length` = `200`).
-4. Click **Add to dataset** and select the existing `eval` dataset, then **Export**.
+4. Click **Add to dataset**. Each project keeps its own datasets, so the first time you do this in `<USER_NAME>-prod`, click **Create dataset** and name it `eval` (the evaluation pipeline looks for a dataset with exactly this name in your `test` and `prod` projects). Then tick `eval` and click **Export**.
 
 
 ### Where are my prompts? Where are my traces?

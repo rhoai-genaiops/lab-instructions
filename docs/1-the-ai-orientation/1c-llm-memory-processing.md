@@ -112,7 +112,7 @@ Benefits:
 These benefits comes at the cost of more GPU memory required though, as we now need to save all these computations somewhere.
 
 However, calculating how much extra memory we need for the KV Cache can be a bit tricky.  
-Luckily for us, there are tools we can use to calculate it for some specific models, try out this one for example:  [https://lmcache.ai/kv_cache_calculator.html](https://lmcache.ai/kv_cache_calculator.html)
+Luckily for us, there are tools we can use to calculate it for some specific models, try out this one for example:  [https://docs.lmcache.ai/getting_started/kv_cache_calculator.html](https://docs.lmcache.ai/getting_started/kv_cache_calculator.html)
 
 <!-- ⚡ KV cache – concept focus -->
 <div style="background:linear-gradient(135deg,#e8f2ff 0%,#f5e6ff 100%);

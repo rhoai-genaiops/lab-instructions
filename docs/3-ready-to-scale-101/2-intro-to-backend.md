@@ -42,7 +42,7 @@ We'll separate out the LLM business logic from the frontend into its own backend
 
     ![update-canopy-ui.png](./images/update-canopy-ui.png)
 
-2. In the values, open up the `Form view`, find the `BACKEND_ENDPOINT` key and add the below value.
+2. In the values, open up the `Form view`, expand `Canopy UI Helm Chart Values Schema`, find the `BACKEND_ENDPOINT` key and add the below value.
    
     ```bash
     http://canopy-backend:8000

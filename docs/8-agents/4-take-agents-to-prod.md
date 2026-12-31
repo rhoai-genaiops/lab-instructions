@@ -192,4 +192,4 @@ Let's take all of this to the test environment!
 
     Then plan something outdoors, like `I want to meet my study group outdoors this week. Can you schedule a two hour session on the day with the best weather?`. The agent checks the forecast on the weather server and books the session on your calendar server: two MCP servers, owned by different teams, behind one endpoint, and not a single line of agent code changed 🌦️📆
 
-    Llama 3.2 3B is a small model and this is a multi-step task, so it may sometimes pick the wrong date or stop before booking. Try again, or think about what a bigger model would change.
+    Llama 3.2 3B is a small model and these are multi-step tasks, so it may sometimes pick the wrong date, call a tool it doesn't need, or stop before booking (for example with "Let me try searching again."). Try again, or spell out what you want, like `I need help understanding quantum chromodynamics. Can you find me an expert and schedule a meeting with them?`. Open the `Tool Calls & Actions` section to see which tools it really called, and think about what a bigger model would change.

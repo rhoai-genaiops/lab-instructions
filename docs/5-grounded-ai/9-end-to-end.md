@@ -61,7 +61,7 @@ Go to S4 ([https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>](https://s4-<USER_NA
 
     ![rag-kfp-pipelinerun.png](./images/rag-kfp-pipelinerun.png)
 
-10. After the pipeline finish, you'll see a automated push happened in `genaiops-gitops` repository (which in turn will start our eval pipeline). 
+10. After the pipeline finishes, you'll see an automated push in the `genaiops-gitops` repository. It sets `vector_db_id` in `canopy/test/backend/config.yaml` to the new collection (for example `genaiops_2026_05_25_21_39`) instead of the `latest` alias: a change in Git is what starts our eval pipeline, and prod stays on its pinned collection until you promote it. 
 
     ![gitea-auto-commit.png](./images/gitea-auto-commit.png)
 

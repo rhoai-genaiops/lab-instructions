@@ -14,7 +14,7 @@ Let's see what Canopy is telling us in its logs.
 
    By default, you see logs from all applications across all namespaces that you have access. This is useful for cluster operators, but too noisy when you're focused on a specific application.
 
-2. Let's filter to just Canopy in your test environment. Click **Show Query** and paste this LogQL query:
+2. Let's filter to just the Canopy backend in your experimentation environment (`<USER_NAME>-canopy`). Click **Show Query** and paste this LogQL query:
 
    ![show-query.png](./images/show-query.png)
    

@@ -34,7 +34,19 @@ oc get httproute,llminferenceservice,maasmodelref -n ai501
 oc get tokenratelimitpolicy -n ai501
 ```
 
-<!-- TODO(verify): check what students see in `oc get tokenratelimitpolicy -n ai501` once they have a subscription -->
+```
+NAME                    AGE
+maas-trlp-llama32       25m
+maas-trlp-llama32-fp8   25m
+```
+
+MaaS generated one `TokenRateLimitPolicy` per published model. Have a look inside one of them:
+
+```bash
+oc get tokenratelimitpolicy maas-trlp-llama32-fp8 -n ai501 -o yaml
+```
+
+Under `spec.limits` there is one entry per subscription that includes this model (yours and your classmates'), like `tokens-20000-per-1m` for your `canopy` subscription and `tokens-200000-per-1m` for `canopy-test`. Each entry counts tokens per subscription and only applies when the request was made with a key of that subscription. Change a number in a `MaaSSubscription` and MaaS rewrites this policy for you.
 
 <p class="tip">
 💡 Notice that checkpoints 2 and 3 happen <b>before</b> the model. A request without a valid key, or over its budget, never costs a single GPU cycle.

@@ -8,8 +8,6 @@ The Grafana instance you deployed includes several pre-configured dashboards for
 
 This dashboard shows the health and performance of the shared llama-3.2 inference service that all users depend on. Unlike traditional web applications that focus on request count and response time, LLM systems require specialized metrics that reflect the unique characteristics of AI workloads.
 
-Before trying below steps make sure you are logged-in to OpenShift through CLI. To log in to OpenShift, go to the web console, click on your account name, select "Copy Login Command," and then use the command to login to the terminal.
-
 Open the **vLLM AI501 Metrics Dashboard** to see AI-specific performance metrics:
 
    ![Metrics Dashboard](./images/metrics2.1.png)
@@ -66,7 +64,7 @@ Your Canopy UI is the user facing interface - the web application where users as
    - **Total Requests (Last Hour)**: How many HTTP requests your UI has served
    - **Average Response Time**: p50 latency for UI responses (should be < 500ms for good UX)
    - **Error Rate (%)**: Percentage of failed requests (should be < 1%)
-   - **Active Requests**: Number of requests currently being processed
+   - **Requests (Last 5m)**: How many requests your UI handled in the last 5 minutes
 
    **Request Patterns:**
    - **Request Rate (req/sec)**: Real-time view of traffic to your UI

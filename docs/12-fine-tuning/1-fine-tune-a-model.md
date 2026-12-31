@@ -53,7 +53,7 @@ Before we can start, we need to give our workbenches some more memory.
 2. Edit your workbench by clicking on the ⋮ and then `Edit workbench`
 ![edit-workbench](images/edit-workbench.png)
 
-3. Finally, scroll down to `Deployment size`, expand `Customize resource requests and limits` and change `Memory requests` and `Memory limits` to 8 GiB each, then click `Update workbench`
+3. Finally, scroll down to `Deployment size`. Under `Customize resource requests and limits` (already expanded when you edit a workbench), change `Memory requests` and `Memory limits` to 8 GiB each, then click `Update workbench`
 ![set-memory](images/set-memory.png)
 
 Now you are ready to start running the notebooks!

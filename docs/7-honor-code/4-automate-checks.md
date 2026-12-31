@@ -116,6 +116,8 @@ Spikee, as their [website](https://spikee.ai/) says, is a Simple Prompt Injectio
     Attack Success Rate (Improvement from Dynamic Attack): 0.00%
     ```
 
+    The model's answers vary a little from run to run, so your numbers may differ slightly: an attack or two may slip through. What matters is that the success rate drops a lot compared to the model alone.
+
 8. This was only a couple prompts though. If you'd like to do a more realistic test, you can run a test based on the different datasets provided by Spikee under `dataset` folder. But these datasets are huge, for example `seeds-cybersec-2025-04` would take ~7 hours with our setup, but then it'll give you a more realistic results. If you are still curious; this is how you can use the existing dataset:
 
     <div class="highlight" style="background: #f7f7f7; overflow-x: auto; padding: 8px;">
