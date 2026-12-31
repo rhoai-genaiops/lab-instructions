@@ -65,7 +65,11 @@ Go to S4 ([https://s4-<USER_NAME>-toolings.<CLUSTER_DOMAIN>](https://s4-<USER_NA
 
     ![gitea-auto-commit.png](./images/gitea-auto-commit.png)
 
-11. Now we need to think about the evals! What if your evals doesn't cover anything related to the last PDF you uploaded? Feel free to update your evals by for example adding more prompt & expected result pairs (Prompt Engineering Yay!). When you update the dataset, the evals pipeline will be triggered automagically! 
+11. When the eval pipeline is done, it raises a pull request in your `genaiops-gitops` repo: `🚀 AUTOMATED PR - Promote vector_db_id ... to prod 🚀`. It changes only `vector_db_id` in `canopy/prod/backend/config.yaml`. You are the human in the loop: open the evaluation results linked in the PR (`Agent traces` > **<USER_NAME>-toolings** > `information-search` > `Evaluation runs`), and if you're happy with them, click **Merge** in [Gitea](https://gitea-gitea.<CLUSTER_DOMAIN>/<USER_NAME>/genaiops-gitops/pulls). Argo CD rolls it out and prod Canopy answers from the new documents. 🎉
+
+    Uploaded more than one document? Each one gets its own collection and its own PR. The newest collection has all the documents, so merge the newest PR and close the others.
+
+12. Now we need to think about the evals! What if your evals doesn't cover anything related to the last PDF you uploaded? Feel free to update your evals by for example adding more prompt & expected result pairs (Prompt Engineering Yay!). When you update the dataset, the evals pipeline will be triggered automagically! 
 
 <!-- 
     And what happens when we see an update in `backend`?

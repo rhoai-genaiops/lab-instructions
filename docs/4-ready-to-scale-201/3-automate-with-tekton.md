@@ -74,7 +74,9 @@ We will be triggering it from a Tekton Pipeline, where we both will have a step 
 
 4. Now let's look at it by going to the OpenShift Console -> `Pipelines` -> `Pipelines`, select the `<USER_NAME>-toolings` project and click `canopy-evals-pipeline`.
 
-    You can see that all it does is a simple `git clone`, followed by starting the Kubeflow pipeline and running a GuideLLM performance test against the `test` backend, side by side.
+    You can see that it starts with a simple `git clone`, followed by starting the Kubeflow pipeline and running a GuideLLM performance test against the `test` backend, side by side.
+
+    It also clones your `genaiops-gitops` repo and has a `raise-pr-to-prod` task at the end. That one only does something when new documents were ingested (you'll set that up in the Grounded AI chapter): it then raises a pull request to bring them to prod. For prompt changes, new eval tests or config changes it just skips, so you won't get a PR for every run.
 
     ![tekton-pipeline](images/tekton-pipeline.png)
 
