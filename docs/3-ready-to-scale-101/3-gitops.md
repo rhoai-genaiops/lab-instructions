@@ -79,7 +79,7 @@ In order to interact with OpenShift via the command line you will need to log in
       >  ```
       > 
   
-      The `Server URL` is already filled in for you. The visualizer reads the metrics of the LLM we are using (Llama 3.2 in the `ai501` namespace) through its own route, so there is nothing to change. Just watch how many tokens we've been sending and generating since the start of the enablement :)
+      See how many tokens we've been sending and generating since the start of the enablement :)
 
   ![token-visualizer.png](./images/token-visualizer.png)
   

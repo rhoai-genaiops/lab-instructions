@@ -21,7 +21,7 @@ But before, we need to beef up our workbench a bit, because compressing a model 
 
     ![edit-workbench.png](./images/edit-workbench.png)
 
-2. Scroll down to `Deployment size`. Under `Customize resource requests and limits` (already expanded when you edit a workbench), increase the CPU and Memory requests & limits as below:
+2. Scroll down to `Deployment size`. Under `Customize resource requests and limits`, increase the CPU and Memory requests & limits as below:
 
     **CPU requests:** 3, **CPU limits:** 4, **Memory requests:** 6 GiB, **Memory limits:** 8 GiB
 
