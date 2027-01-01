@@ -2,9 +2,9 @@
 
 In this chapter you built an evaluation dataset for Canopy from real traces and let MLflow score new answers against it: an evaluation made for our own use case.
 
-There are also ready-made benchmark datasets out there that we can use to evaluate models, before creating our own dataset. For that, we can use **EvalHub**, an evaluation service. You point it at a model endpoint, pick what to evaluate, and it runs the evaluation.
+There are also ready-made benchmark datasets out there that we can use to evaluate models, before creating our own dataset. Maybe you are at the beginning of your AI journey, or looking for a model good enough to power your different usecases.
 
-EvalHub brings well-known evaluation frameworks in this space, each with a catalog of benchmarks and their datasets. Some example frameworks:
+For that, we can use **EvalHub**. EvalHub brings well-known evaluation frameworks in the space, each with a catalog of benchmarks and their datasets. Some example frameworks:
 
 - **LM Evaluation Harness**: knowledge and reasoning (science, math, logic...), instruction following, multilingual skills and many more
 - **RAGAS**: how well answers stay grounded in a given context
