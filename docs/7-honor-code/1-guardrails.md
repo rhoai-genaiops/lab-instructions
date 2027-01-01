@@ -26,7 +26,11 @@ Some examples include:
 
   ![fight-club-3.png](./images/fight-club-3.png)
 
-System prompts are just suggestions inside the model's context. They're not enforceable rules, so a clever prompt injection, obfuscation, or long conversation can nudge the model to ignore them. Because LLMs are probabilistic and sensitive to phrasing and context order, even "good" system prompts behave inconsistently across inputs and model versions.
+System prompts are just suggestions inside the model's context. They're not enforceable rules, so a clever prompt injection, obfuscation, or long conversation can nudge the model to ignore them.
+
+![system-prompt-meme.jpg](./images/system-prompt-meme.jpg)
+
+Because LLMs are probabilistic and sensitive to phrasing and context order, even "good" system prompts behave inconsistently across inputs and model versions.
 
 Robust guardrails need layered enforcement **outside** the model — pre/post filters, classifiers, policy engines, and allow/deny lists — to reliably block disallowed behavior and data leakage.
 
