@@ -6,7 +6,7 @@ In this chapter you **built** an agent: you picked a framework (LangGraph), gave
 
 A **framework** gives you building blocks. You decide what the agent can do and you write the code that puts it together. That's what Canopy does: the student assistant is a LangGraph agent that lives inside our backend, behind an API, with our guardrails, evals and MLflow traces around it.
 
-A **harness** is a ready-made agent runtime. The agent loop, memory, skills, approvals, and often file and shell access come built in. You don't write the agent, you **configure** it: which model to use, which tools (MCP servers) it can reach, and what it's allowed to do. [Hermes Agent](https://github.com/NousResearch/hermes-agent), OpenClaw and coding assistants like Claude Code are harnesses.
+A **harness** is a ready-made agent runtime. The agent loop, memory, skills, approvals, and often file and shell access come built in. You don't write the agent, you **configure** it: which model to use, which tools (MCP servers) it can reach, and what it's allowed to do. [Hermes Agent](https://github.com/NousResearch/hermes-agent), [OpenClaw](https://openclaw.ai/) and coding assistants like Claude Code are harnesses.
 
 |  | Framework (LangGraph, CrewAI, ...) | Harness (Hermes, OpenClaw, ...) |
 |---|---|---|

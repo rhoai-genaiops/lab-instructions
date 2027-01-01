@@ -108,4 +108,4 @@ The platform team writes the first four. MaaS and KServe turn them into the gate
 
 ## 🛠️ Want to set it up yourself?
 
-In this course MaaS was ready when you arrived. The [Field Manual for MaaS](https://rh-aiservices-bu.github.io/CAI-Field-Manual-MaaS/) walks through doing it yourself: installation, publishing and verifying models, observability, external models and OIDC. Its reference shelf has a pod-by-pod trace of one request, if this page left you wanting more. Field Manuals are field notes, not official product documentation, so check the commands against the docs for your OpenShift AI version.
+In this course MaaS was ready when you arrived. The [Field Manual for MaaS](https://rh-aiservices-bu.github.io/CAI-Field-Manual-MaaS/) quickly walks you through the installation, publishing and verifying models, observability, and more if you would like to do it yourself: installation,
